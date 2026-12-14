@@ -1,0 +1,26 @@
+# Hafta 13: Her push ve pull request'te testler GitHub'ın sunucusunda otomatik çalışır.
+# Sonuç: GitHub -> depo -> "Actions" sekmesi; README'deki rozet de yeşil/kırmızı olur.
+# Gizli anahtar GEREKMEZ: testler sahte ödeme/fiyat/yapay zekâ servisleriyle çalışır (TestingConfig).
+name: Testler
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"     # Render ile aynı sürüm
+          cache: pip
+      - name: Bağımlılıkları kur
+        run: pip install -r requirements.txt
+      # Önce hızlı birim testleri: kural bozulduysa uzun entegrasyon testlerini beklemeden haber verir
+      - name: Birim testleri
+        run: python -m pytest -m unit -q --cov=app --cov-report=
+      - name: Entegrasyon testleri + toplam kapsam raporu
+        run: python -m pytest -m integration -q --cov=app --cov-append --cov-report=term

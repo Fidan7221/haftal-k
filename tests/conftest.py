@@ -17,6 +17,7 @@ def app(tmp_path):
         yield app
         db.session.remove()
         db.drop_all()
+        db.engine.dispose()  # Hafta 13: bağlantıyı kapat ("unclosed database" ResourceWarning'leri)
 
 
 @pytest.fixture
@@ -39,3 +40,16 @@ def register_and_login(client, email, role="producer", farm_name="Test Çiftliğ
         data.update(farm_name=farm_name, region="Bingöl / Merkez")
     client.post("/auth/register", data=data)
     client.post("/auth/login", data={"email": email, "password": "Parola123"})
+
+
+# --- Hafta 13: Test piramidi (birim / entegrasyon) ---------------------------------------------
+
+def pytest_collection_modifyitems(items):
+    """Her teste otomatik etiket: HTTP istemcisi (client) kullanan test ENTEGRASYON, kullanmayan BİRİM.
+
+    pytest -m unit          -> yalnızca birim testleri (hızlı)
+    pytest -m integration   -> yalnızca entegrasyon testleri
+    """
+    for item in items:
+        is_integration = "client" in getattr(item, "fixturenames", ())
+        item.add_marker(pytest.mark.integration if is_integration else pytest.mark.unit)

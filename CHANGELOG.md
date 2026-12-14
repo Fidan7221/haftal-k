@@ -5,7 +5,21 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenine, sü
 Her sürüm bir Git etiketiyle (`git tag -a vX.Y.Z`) işaretlenir.
 
 ## [Yayımlanmadı]
-- Hafta 13: Test ve hata ayıklama (planlanan → `0.13.0`)
+- Hafta 14: Dokümantasyon, arayüz iyileştirme ve dağıtım hazırlığı (planlanan → `0.14.0`)
+
+## [0.13.0] - 2026-12-14 — Hafta 13: Test ve Hata Ayıklama
+### Eklendi
+- `tests/test_unit_rules.py`: kritik iş kuralları için 49 birim ve sınır durumu testi (sipariş durum
+  makinesi, ilan/sepet doğrulaması, stok yarışında tam geri alma, değerlendirme eşikleri, giriş kilidi)
+- `tests/test_regressions.py`: H-05, H-07, H-10 hataları için regresyon testleri
+- Test piramidi: testler otomatik "unit" / "integration" etiketlenir (`pytest -m unit`); `pytest.ini`
+- GitHub Actions: her push'ta testler ve kapsam raporu (`.github/workflows/testler.yml`), README'de rozet
+- `pytest-cov`; kapsam %93 → %94 (ilan servisi %80 → %98, sipariş servisi %100)
+- Belge: `docs/HAFTA13_TEST_HATA_AYIKLAMA.md` (test raporu, 17 düzeltilmiş hata, bilinen hatalar, adım adım ayıklama)
+
+### Düzeltildi
+- Testler arasında açık kalan veritabanı bağlantıları (`conftest.py`: `db.engine.dispose()`); uyarı 128 → 4
+- Testler: toplam 301
 
 ## [0.12.1] - 2026-11-27
 ### Düzeltildi
