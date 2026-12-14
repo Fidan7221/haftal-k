@@ -7,6 +7,13 @@ Her sürüm bir Git etiketiyle (`git tag -a vX.Y.Z`) işaretlenir.
 ## [Yayımlanmadı]
 - Hafta 14: Dokümantasyon, arayüz iyileştirme ve dağıtım hazırlığı (planlanan → `0.14.0`)
 
+## [0.13.1] - 2026-12-14
+### Düzeltildi
+- H-18: Yöneticinin "Fiyatları güncelle" hız sınırı, sunucu 60 sn'den yeni açıldıysa ilk basışı da reddediyordu
+  (`time.monotonic()` açılıştan beri geçen süre; "son çalışma" 0 ile başlıyordu). GitHub'da testleri kararsız yapıyordu
+- CI: başarısız testler GitHub'da not (annotation) olarak görünür; eylemler Node.js 24 sürümlerinde
+- Testler: toplam 302
+
 ## [0.13.0] - 2026-12-14 — Hafta 13: Test ve Hata Ayıklama
 ### Eklendi
 - `tests/test_unit_rules.py`: kritik iş kuralları için 49 birim ve sınır durumu testi (sipariş durum

@@ -1,15 +1,15 @@
 # Hafta 13 — Test ve Hata Ayıklama
 
 **Amaç:** Temel birim ve entegrasyon testleri yazmak, hataları ayıklamak ve kararlılığı artırmak.
-**Sürüm:** `v0.13.0` · **Sonuç:** 301 test, hepsi geçiyor · kapsam %94
+**Sürüm:** `v0.13.1` · **Sonuç:** 302 test, hepsi geçiyor · kapsam %94
 
 ## 1. Teslim edilenler
 
 | Çıktı | Nerede |
 |---|---|
-| Test dosyaları | `tests/` (14 dosya). Bu hafta eklenenler: `test_unit_rules.py` (49 birim/sınır testi), `test_regressions.py` (3 regresyon testi) |
+| Test dosyaları | `tests/` (14 dosya). Bu hafta eklenenler: `test_unit_rules.py` (49 birim/sınır testi), `test_regressions.py` (4 regresyon testi) |
 | Test sonuç raporu | Bu belgenin 2. ve 3. bölümleri; GitHub'da her push'ta **Actions → Testler** |
-| Düzeltilen hata listesi | Bu belgenin 6. bölümü (17 hata, her birinin testi) |
+| Düzeltilen hata listesi | Bu belgenin 6. bölümü (18 hata, her birinin testi) |
 | Bilinen hatalar | Bu belgenin 7. bölümü |
 | Otomatik test (CI) | `.github/workflows/testler.yml` |
 
@@ -23,8 +23,8 @@ TOTAL   3200 satır   197 çalışmayan   %94 kapsam
 
 | Komut | Ne çalışır |
 |---|---|
-| `python -m pytest` | Tüm testler (301) |
-| `python -m pytest -m unit` | Yalnızca birim testleri (127, hızlı) |
+| `python -m pytest` | Tüm testler (302) |
+| `python -m pytest -m unit` | Yalnızca birim testleri (128, hızlı) |
 | `python -m pytest -m integration` | Yalnızca entegrasyon testleri (174) |
 | `python -m pytest --cov=app --cov-report=term-missing` | Kapsam raporu; hangi satırların hiç çalışmadığını gösterir |
 
@@ -33,7 +33,7 @@ TOTAL   3200 satır   197 çalışmayan   %94 kapsam
 | Dosya | Birim | Entegrasyon | Ne test ediliyor |
 |---|---:|---:|---|
 | `test_unit_rules.py` | 49 | – | **Hafta 13:** kritik iş kuralları ve sınır durumları (servis katmanı) |
-| `test_regressions.py` | 3 | – | **Hafta 13:** düzeltilmiş hatalar geri gelmesin |
+| `test_regressions.py` | 4 | – | **Hafta 13:** düzeltilmiş hatalar geri gelmesin |
 | `test_auth.py` | – | 19 | Kayıt, giriş, rol, hatalı giriş kilidi, açık yönlendirme (Hafta 5) |
 | `test_models.py` | 3 | – | Model kısıtları |
 | `test_categories.py` | 1 | 8 | Kategori yönetimi (Hafta 6) |
@@ -44,7 +44,7 @@ TOTAL   3200 satır   197 çalışmayan   %94 kapsam
 | `test_ai.py` | 28 | 25 | Trend, yapay zekâ doğrulaması, Gemini/Claude (Hafta 10) |
 | `test_reviews.py` | 16 | 23 | Değerlendirme ve itibar (Hafta 11) |
 | `test_reports.py` | 2 | 17 | Rapor ve bildirimler (Hafta 12) |
-| **Toplam** | **127** | **174** | **301** |
+| **Toplam** | **128** | **174** | **302** |
 
 **Dış servisler:** Testler internete çıkmaz, para harcamaz, anahtar istemez. Ödeme, hal fiyatı ve yapay zekâ için sahte servisler (`TestingConfig`) ve sahte istemciler (monkeypatch) kullanılır. Bu yüzden GitHub'da da anahtarsız çalışır.
 
@@ -115,6 +115,7 @@ Hatalar en çok kuralın tam eşiğinde çıkar. Bu yüzden eşiğin iki yanı a
 | H-15 | 0.13.0 | Testlerde 128 uyarı (açık kalan veritabanı bağlantısı) | Test sonunda bağlantı havuzu kapatılmıyordu | `conftest.py`: `db.engine.dispose()` | Uyarı sayısı 128 → 4 |
 | H-16 | 0.13.0 | Yeni birim testlerinde SQLAlchemy uyarıları | Test, nesneyi oturuma eklemeden sorgu çalıştırıyordu | Test yardımcıları düzeltildi | Uyarı yok |
 | H-17 | 0.13.0 | Bir sınır testi yanlış kuralı deniyordu | `"aaaa…"` örneği "tekrar" kuralına takılıyordu, uzunluk kuralına değil | Gerçek cümle örneği | `test_low_rating_comment_length_boundary` |
+| H-18 | 0.13.1 | GitHub'da testler bir kez başarısız, aynı kodla bir kez başarılı (**kararsız test**) | Yöneticinin "Fiyatları güncelle" hız sınırı "son çalışma" için 0 ile başlıyordu. `time.monotonic()` Linux'ta açılıştan beri geçen süre; makine 60 sn'den yeni açıldıysa ilk basış da reddediliyordu. (GitHub günlüğü giriş yapmadan okunamadığı için ilk başarısızlığın bu olduğu belirtilerden çıkarıldı.) | "Hiç çalışmadı" ayrı tutuluyor (`None`); CI'a hata notu eklentisi | `test_h18_first_manual_price_sync_allowed_right_after_boot` |
 
 ## 7. Bilinen hatalar ve sınırlamalar (açık)
 
@@ -125,6 +126,7 @@ Hatalar en çok kuralın tam eşiğinde çıkar. Bu yüzden eşiğin iki yanı a
 | B-03 | Canlıda AI günlüğü site uyuyunca silinir | Eski kayıtlar görünmez | Render diski geçici; günlük dosyada tutuluyor |
 | B-04 | Fotoğraf/AI günlük sınırları bellekte | Sunucu yeniden başlayınca sıfırlanır | Basitlik; kötüye kullanım riski düşük |
 | B-05 | Masaüstü `.exe` eski sürüm | 9-12. hafta özellikleri yok | Derleme OneDrive kilidine takıldı; ders planında zorunlu değil |
+| B-06 | En yeni paket sürümleriyle testlerde ~538 uyarı (bilgisayardaki sürümlerle 4) | Testler geçiyor | GitHub en yeni sürümleri kuruyor (`requirements.txt` aralık veriyor); uyarılar henüz incelenmedi. Sürümleri sabitlemek (`==`) bir seçenek |
 
 ## 8. Bir hatayı adım adım ayıklama: H-10
 
@@ -152,5 +154,5 @@ Ders: "Hata mesajı yok" ile "çalıştı" aynı şey değil; sonucu **veriye ba
 ## 10. Haftalık kontrol kriterleri
 
 - [x] Kritik akışlar test ediliyor (Bölüm 4; sipariş servisi %100)
-- [x] Testler geçiyor (301/301; GitHub'da her push'ta otomatik)
-- [x] Bilinen hatalar kayıtlı (Bölüm 6: 17 düzeltilmiş hata, her birinin testi; Bölüm 7: 5 açık hata ve sınırlama)
+- [x] Testler geçiyor (302/302; GitHub'da her push'ta otomatik)
+- [x] Bilinen hatalar kayıtlı (Bölüm 6: 18 düzeltilmiş hata, her birinin testi; Bölüm 7: 6 açık hata ve sınırlama)

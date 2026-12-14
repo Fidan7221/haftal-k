@@ -28,7 +28,10 @@ from app.models import Category, MarketPrice
 
 log = logging.getLogger(__name__)
 
-_last_manual_sync = 0.0  # yönetici düğmesi için son çalışma zamanı (time.monotonic)
+# Yönetici düğmesi için son çalışma zamanı (time.monotonic); None = bu süreçte hiç çalışmadı.
+# Hafta 13 düzeltmesi (H-18): başlangıç değeri 0.0 idi. time.monotonic() Linux'ta bilgisayarın açılışından
+# beri geçen süredir; makine 60 sn'den kısa süre önce açıldıysa İLK basış da "çok sık" diye reddediliyordu.
+_last_manual_sync = None
 
 _TR = str.maketrans("çğıöşüâîû", "cgiosuaiu")
 
@@ -102,6 +105,8 @@ def _upsert(quote, source, categories, report):
 
 def manual_sync_allowed():
     """Yönetici düğmesi için basit hız sınırı. Dönüş: (izin var mı, kalan saniye)."""
+    if _last_manual_sync is None:
+        return True, 0
     cooldown = current_app.config.get("PRICE_SYNC_COOLDOWN", 60)
     remaining = cooldown - (time.monotonic() - _last_manual_sync)
     return remaining <= 0, max(0, int(remaining))

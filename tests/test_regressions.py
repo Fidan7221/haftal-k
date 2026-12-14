@@ -47,3 +47,18 @@ def test_h07_gemini_timeout_is_not_retried(monkeypatch):
     monkeypatch.setattr(http, "request_json", lambda *a, **kw: calls.append(kw) or {})
     llm_advisor.gemini_request("https://ornek", {}, {}, timeout=60)
     assert calls[0]["max_retries"] == 0 and calls[0]["timeout"] == 60
+
+
+def test_h18_first_manual_price_sync_allowed_right_after_boot(app, monkeypatch):
+    """H-18 (v0.13.0): Makine 60 sn'den kısa süre önce açıldıysa ilk "Fiyatları güncelle" de reddediliyordu.
+    GitHub Actions'ta testi KARARSIZ yapan hata buydu (aynı kod bir kez başarısız, bir kez başarılı)."""
+    import time
+
+    from app.services import price_service
+
+    monkeypatch.setattr(price_service, "_last_manual_sync", None)       # bu süreçte hiç basılmamış
+    monkeypatch.setattr(time, "monotonic", lambda: 5.0)                 # makine 5 sn önce açılmış
+    app.config["PRICE_SYNC_COOLDOWN"] = 60
+    assert price_service.manual_sync_allowed() == (True, 0)
+    price_service.mark_manual_sync()
+    assert price_service.manual_sync_allowed()[0] is False              # hemen ikinci basış: reddedilir

@@ -48,8 +48,8 @@ flask recompute-reputation        # itibar puanlarını yeniden hesapla (Hafta 1
 flask fetch-prices --days 60      # hal fiyatları (Hafta 9; varsayılan: sahte servis, internet gerekmez)
 
 python run.py                     # http://127.0.0.1:5000
-python -m pytest                  # testler (301 test)
-python -m pytest -m unit          # yalnızca birim testleri (127, hızlı)
+python -m pytest                  # testler (302 test)
+python -m pytest -m unit          # yalnızca birim testleri (128, hızlı)
 python -m pytest --cov=app        # kapsam raporu (%94)
 ```
 
