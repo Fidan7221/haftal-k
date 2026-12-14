@@ -12,13 +12,14 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5          # v5/v6: Node.js 24 (v4/v5 Node.js 20 artık desteklenmiyor)
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"     # Render ile aynı sürüm
           cache: pip
       - name: Bağımlılıkları kur
-        run: pip install -r requirements.txt
+        # annotate-failures: başarısız testin adı ve hatası GitHub'da "Annotations" olarak görünür
+        run: pip install -r requirements.txt pytest-github-actions-annotate-failures
       # Önce hızlı birim testleri: kural bozulduysa uzun entegrasyon testlerini beklemeden haber verir
       - name: Birim testleri
         run: python -m pytest -m unit -q --cov=app --cov-report=
