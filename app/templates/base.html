@@ -1,3 +1,10 @@
+{# Hafta 14: Menü bağlantısı; bulunulan sayfa (veya alt sayfası) vurgulanır ve ekran okuyucuya
+   aria-current="page" ile bildirilir. "/" yalnızca tam eşleşmede etkin. #}
+{% macro nav_item(endpoint, label) -%}
+  {%- set url = url_for(endpoint) -%}
+  {%- set active = request.path == url or (url != "/" and request.path.startswith(url.rstrip("/") ~ "/")) -%}
+  <li class="nav-item"><a class="nav-link{{ ' active' if active }}" href="{{ url }}"{{ ' aria-current="page"'|safe if active }}>{{ label }}</a></li>
+{%- endmacro %}
 <!doctype html>
 <html lang="tr">
 <head>
@@ -11,6 +18,8 @@
   {% block head %}{% endblock %}
 </head>
 <body class="d-flex flex-column min-vh-100">
+  {# Hafta 14: Klavyeyle gezen kullanıcı menüdeki 10+ bağlantıyı geçmeden içeriğe atlar (Tab ile görünür olur) #}
+  <a href="#icerik" class="visually-hidden-focusable skip-link">İçeriğe geç</a>
 
   <nav class="navbar navbar-expand-lg navbar-dark bg-farm shadow-sm">
     <div class="container">
@@ -24,20 +33,20 @@
 
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav me-auto">
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">Ana Sayfa</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('listing.index') }}">Pazar</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ url_for('price.index') }}">Hal Fiyatları</a></li>
+          {{ nav_item('main.index', 'Ana Sayfa') }}
+          {{ nav_item('listing.index', 'Pazar') }}
+          {{ nav_item('price.index', 'Hal Fiyatları') }}
           {% if current_user.is_authenticated and current_user.is_producer %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('producer.products') }}">Ürünlerim</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('listing.my_listings') }}">İlanlarım</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('order.producer_list') }}">Siparişler</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('report.producer_report') }}">Rapor</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('producer.edit_profile') }}">Profilim</a></li>
+            {{ nav_item('producer.products', 'Ürünlerim') }}
+            {{ nav_item('listing.my_listings', 'İlanlarım') }}
+            {{ nav_item('order.producer_list', 'Siparişler') }}
+            {{ nav_item('report.producer_report', 'Rapor') }}
+            {{ nav_item('producer.edit_profile', 'Profilim') }}
           {% elif current_user.is_authenticated and current_user.is_customer %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('order.customer_list') }}">Siparişlerim</a></li>
+            {{ nav_item('order.customer_list', 'Siparişlerim') }}
           {% elif current_user.is_authenticated and current_user.is_admin %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.categories') }}">Kategoriler</a></li>
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('report.admin_report') }}">Rapor</a></li>
+            {{ nav_item('admin.categories', 'Kategoriler') }}
+            {{ nav_item('report.admin_report', 'Rapor') }}
           {% endif %}
         </ul>
 
@@ -78,7 +87,7 @@
               </form>
             </li>
           {% else %}
-            <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Giriş Yap</a></li>
+            {{ nav_item('auth.login', 'Giriş Yap') }}
             <li class="nav-item">
               <a class="btn btn-sm btn-light text-farm fw-semibold" href="{{ url_for('auth.register') }}">Kayıt Ol</a>
             </li>
@@ -88,7 +97,7 @@
     </div>
   </nav>
 
-  <main class="flex-grow-1">
+  <main class="flex-grow-1" id="icerik" tabindex="-1">
     <div class="container mt-3">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% for category, message in messages %}
@@ -111,6 +120,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

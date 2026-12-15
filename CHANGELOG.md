@@ -5,7 +5,27 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenine, sü
 Her sürüm bir Git etiketiyle (`git tag -a vX.Y.Z`) işaretlenir.
 
 ## [Yayımlanmadı]
-- Hafta 14: Dokümantasyon, arayüz iyileştirme ve dağıtım hazırlığı (planlanan → `0.14.0`)
+
+## [0.14.0] - 2026-12-15 — Hafta 14: Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı
+### Eklendi
+- README sıfırdan: role göre özellikler, Windows/macOS/Linux kurulumu, 16 ortam değişkeni, tüm komutlar, sorun giderme
+- `docs/API.md` (53 adres, CLI komutları, dış servisler); `docs/HAFTA14_DOKUMANTASYON_DAGITIM.md`
+- `scripts/er_diyagrami.py`: ER diyagramı modellerden üretilir
+- `tests/test_docs.py`: belgeler koda göre denetlenir (ortam değişkenleri, komutlar, adresler, ER, bağlantılar, `.env.example`'da gizli bilgi)
+- `tests/test_accessibility.py`: 28 sayfada temel erişilebilirlik denetimi
+- Arayüz: "İçeriğe geç" bağlantısı, menüde bulunulan sayfa işaretli (`aria-current`), belirgin klavye odağı,
+  uzun işlemlerde (ödeme, sipariş, fiyat önerisi, hal fiyatı güncelleme) düğme kilitlenir ve "…yapılıyor" yazar
+
+### Değişti
+- `docs/MIMARI.md`, `docs/CANLI_YAYIN.md` (Render + Neon), `docs/ER_DIYAGRAMI.md` (16 tablo) güncel koda göre yeniden yazıldı
+- Hafta 4 Node.js bölümü README'den `docs/HAFTA4_VERITABANI.md`'ye taşındı; eski `docs/er_diyagrami.png` kaldırıldı
+- `.env.example`: `AI_ENABLED` eklendi, `DATABASE_URL` açıklaması Neon'a göre
+- `requirements.txt`: `WTForms<3.4` (temiz kurulum denemesinde 3.4'te kaldırılacak biçim uyarısı çıktı)
+
+### Düzeltildi
+- Arama kutuları ve profildeki e-posta alanı etiketsizdi (ekran okuyucu); ilan kartlarında her ilana çift bağlantı
+- ER belgesinde olmayan sütunlar ve "kartın son 4 hanesi saklanır" yanlışı; belgedeki kişisel klasör yolu
+- Testler: toplam 317
 
 ## [0.13.1] - 2026-12-14
 ### Düzeltildi

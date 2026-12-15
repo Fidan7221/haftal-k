@@ -10,7 +10,7 @@
       {% if latest_day %}<div class="text-muted small">Son güncelleme: {{ latest_day.strftime('%d.%m.%Y') }}</div>{% endif %}
     </div>
     {% if current_user.is_authenticated and current_user.is_admin %}
-      <form method="post" action="{{ url_for('admin.sync_prices') }}">
+      <form method="post" action="{{ url_for('admin.sync_prices') }}" data-yukleniyor="Güncelleniyor…">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <button class="btn btn-farm"><i class="bi bi-arrow-repeat"></i> Fiyatları güncelle</button>
       </form>

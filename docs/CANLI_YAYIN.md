@@ -1,124 +1,90 @@
-# Canlı Yayın (Deployment) Rehberi — Render (Hafta 7)
+# Dağıtım (Canlı Yayın) Rehberi
 
-Sonuç: `https://tarladan-sofraya.onrender.com` gibi herkesin açabileceği bir **aktif URL**.
-Render ücretsizdir; kredi kartı istemez. Kurulum yaklaşık 15 dakika sürer.
+**Canlı adres:** https://tarladan-sofraya.onrender.com
+**Kurulum:** Web servisi **Render**'da (ücretsiz plan), veritabanı **Neon**'da (ücretsiz PostgreSQL, süresi dolmaz).
+Kredi kartı gerekmez. Sıfırdan kurulum yaklaşık 20 dakika sürer.
 
-## Mimari: canlıda ne değişiyor?
+> Hafta 7'de veritabanı da Render'daydı. Render'ın ücretsiz PostgreSQL'i 30 gün sonra silindiği için
+> (1 Aralık 2026) veriler Hafta 10 sonunda Neon'a taşındı (v0.10.8). Bu rehber bugünkü kurulumu anlatır.
 
-| | Yerelde (VS Code) | Canlıda (Render) |
+## 1. Yerelde ve canlıda ne değişiyor?
+
+| | Yerel | Canlı |
 |---|---|---|
-| Web sunucusu | `python run.py` (Flask geliştirme sunucusu) | `gunicorn run:app` (üretim sunucusu) |
-| Veri tabanı | SQLite dosyası `instance/app.db` | PostgreSQL (Render'ın yönettiği sunucu) |
-| Tabloları kim kurar? | `flask db upgrade` | Aynı komut, her açılışta otomatik |
-| Ayarlar nereden gelir? | `.env` dosyası (git'e gönderilmez) | Render panelindeki **Environment** değişkenleri |
+| Web sunucusu | `python run.py` (Flask geliştirme sunucusu) | `gunicorn run:app` (`gunicorn.conf.py`: istek başına 120 sn) |
+| Veritabanı | SQLite `instance/app.db` | PostgreSQL (Neon) |
+| Tabloları kim kurar? | `flask db upgrade` | Aynı komut, her açılışta otomatik (`render.yaml` → `startCommand`) |
+| Ayarlar | `.env` dosyası (git'e gönderilmez) | Render panelindeki **Environment** değişkenleri |
 | Mod | `FLASK_ENV=development` (DEBUG açık) | `FLASK_ENV=production` (DEBUG kapalı, çerezler yalnızca HTTPS) |
+| Fotoğraflar | veritabanında | veritabanında (Render'ın diski geçici olduğu için) |
 
-Bunların hepsi repodaki **`render.yaml`** dosyasında yazılı. Render bu dosyayı okuyup her şeyi kendisi kurar.
+Render her açılışta şunları sırayla çalıştırır (`render.yaml`):
+`flask db upgrade` → `flask seed-db` → `flask seed-demo` → `flask remove-demo-listings` → `flask fetch-prices --days 60` → `gunicorn`.
+Hepsi tekrar çalıştırmaya dayanıklıdır; var olan veriyi ikinci kez eklemez.
 
-## Ortam değişkenleri
+## 2. Ortam değişkenleri (canlı)
 
-| Değişken | Değeri | Kim belirler |
+| Değişken | Örnek / değer | Zorunlu | Kim belirler |
+|---|---|---|---|
+| `FLASK_APP` | `run.py` | evet | `render.yaml` |
+| `FLASK_ENV` | `production` | evet | `render.yaml` |
+| `PYTHON_VERSION` | `3.12.7` | evet | `render.yaml` |
+| `SECRET_KEY` | uzun rastgele metin | **evet** (yoksa uygulama bilerek açılmaz) | Render üretir (`generateValue`) |
+| `DATABASE_URL` | `postgresql://kullanici:parola@ep-xxx.aws.neon.tech/neondb?sslmode=require` | **evet** | Siz girersiniz (Neon → Connect) |
+| `DEMO_PASSWORD` | en az 8 karakter | hayır (boşsa demo hesap oluşmaz) | Siz girersiniz |
+| `USE_MOCK_APIS` | `1` | hayır (varsayılan 1) | `render.yaml` |
+| `GEMINI_API_KEY` | Google AI Studio anahtarı | hayır (boşsa kural tabanlı öneri) | Siz girersiniz |
+| `ANTHROPIC_API_KEY` | Claude anahtarı | hayır | Siz girersiniz |
+
+Tüm değişkenlerin tam listesi (yerel dahil): [README → Ortam değişkenleri](../README.md#ortam-değişkenleri).
+
+> Gizli değerler (parola, anahtar, veritabanı adresi) **asla koda veya git'e yazılmaz**. Hafta 14'te git geçmişinin
+> tamamı tarandı; gerçek bir anahtar bulunmadı.
+
+## 3. Sıfırdan kurulum (projeyi başka biri yayına alacaksa)
+
+1. **GitHub:** Depoyu kendi hesabınıza kopyalayın (Fork) ya da kendi deponuza gönderin.
+2. **Neon (veritabanı):** https://neon.tech → kaydolun → **New project**. Bölge olarak mümkünse Render'a yakın bir yer
+   (ör. AWS US West 2 / Oregon) seçin; yalnızca Postgres açık kalsın. Proje açılınca **Connect** → **Connection pooling
+   kapalı** → `postgresql://...` adresini kopyalayın.
+   - Neon sayfası "Bir şeyler ters gitti" gösterirse tarayıcının otomatik çevirisini kapatın.
+3. **Render (web servisi):** https://render.com → GitHub ile giriş → **New → Blueprint** → depoyu seçin.
+   Render `render.yaml`'ı okur ve sizden `sync: false` olan değerleri ister:
+   - `DATABASE_URL`: 2. adımdaki Neon adresi
+   - `DEMO_PASSWORD`: demo hesapların parolası (ör. `Demo-2026-xyz`)
+   - `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`: isteğe bağlı, boş bırakılabilir
+4. **Apply** → ilk kurulum 3-5 dakika sürer. **Logs**'ta `Running upgrade ...` ve `Listening at` satırlarını görün.
+5. Siteyi açın, alt köşedeki sürümü kontrol edin, demo hesaplarla girin (`uretici1@example.com`, `musteri@example.com`,
+   `yonetici@example.com`; parola: `DEMO_PASSWORD`).
+
+## 4. Güncelleme
+
+`main` dalına her push'ta Render siteyi kendiliğinden yeniden kurar (**Auto-Deploy**). GitHub'da testler de çalışır
+(**Actions → Testler**). Yeni bir migration varsa açılışta `flask db upgrade` uygular. Render bir push'u görmezse:
+**Manual Deploy → Deploy latest commit**.
+
+## 5. Sık karşılaşılan sorunlar
+
+| Belirti | Neden | Çözüm |
 |---|---|---|
-| `FLASK_APP` | `run.py` | render.yaml |
-| `FLASK_ENV` | `production` | render.yaml |
-| `SECRET_KEY` | Uzun rastgele metin (oturum çerezlerini imzalar) | **Render üretir** (`generateValue: true`) |
-| `DATABASE_URL` | `postgresql://...` | **Render, veri tabanından otomatik bağlar** |
-| `DEMO_PASSWORD` | Demo hesapların parolası (en az 8 karakter) | **Siz girersiniz** (kurulumda sorulur) |
-| `PYTHON_VERSION` | `3.12.7` | render.yaml |
+| İlk açılış 30-50 sn sürüyor | Ücretsiz planda site 15 dk boşta kalınca uyur | Normal; ilk istek uyandırır |
+| Tarayıcıda 503, yanıt başlığında `hibernate-wake-error` | Uyandırma sırasında geçici sorun | 30 sn sonra yenileyin; sürerse **Logs** |
+| Uzun işlemlerde 503 | İstek sunucu sınırını aştı | `gunicorn.conf.py` `timeout = 120` (v0.10.3) |
+| "Yapay zekâ zamanında yanıt vermedi" | Model yavaş | Varsayılan hızlı model `gemini-3.5-flash-lite` (v0.10.6) |
+| Yüklenen fotoğraf kayboldu | Render'ın diski geçici | v0.10.4'ten beri fotoğraflar veritabanında |
+| Kurulum kırmızı çarpıyla bitti | Genelde `DATABASE_URL` yanlış veya eksik | Deploy satırına tıklayın, günlükteki ilk hatayı okuyun |
+| `SECRET_KEY ortam değişkeni tanımlanmamış` | Canlıda zorunlu | Environment'ta `SECRET_KEY` (Generate) |
 
-> Gizli bilgi (parola, anahtar) **asla koda yazılmaz**. `SECRET_KEY` eksikse uygulama canlıda bilerek açılmaz
-> (`app/__init__.py`), böylece herkesin bildiği geliştirme anahtarıyla yayına çıkılmaz.
+## 6. Temel dağıtım seçenekleri (neden Render + Neon?)
 
----
-
-## Adım adım
-
-### 1. Kodun son hâlini GitHub'a gönder (VS Code terminali)
-
-```
-cd C:\Users\fidan\OneDrive\Desktop\haftalık\satş\ciftci-platformu\ciftci-platformu
-venv\Scripts\activate
-python -m pytest           # 87 test geçmeli
-git push
-```
-
-GitHub'da `Fidan7221/haftal-k` reposunun ana sayfasında `render.yaml` dosyasını görmelisiniz.
-
-### 2. Render hesabı aç
-
-1. <https://render.com> → **Get Started** → **GitHub** ile giriş yapın.
-2. Render GitHub erişimi isterse **haftal-k** reposuna izin verin (Only select repositories → haftal-k).
-
-### 3. Blueprint ile kur
-
-1. Render panelinde sağ üstte **New +** → **Blueprint**.
-2. Repo listesinden **haftal-k** → **Connect**.
-3. Blueprint Name: `tarladan-sofraya`. Render, `render.yaml` dosyasını okuyup iki şey kuracağını gösterir:
-   - `tarladan-sofraya` (Web Service, Free)
-   - `tarladan-sofraya-db` (PostgreSQL, Free)
-4. **DEMO_PASSWORD** alanı boş gelir: en az 8 karakterlik bir parola yazın (ör. `Hasat2026!`). Bunu not edin.
-5. **Apply** (veya **Deploy Blueprint**).
-
-### 4. Kurulumu izle
-
-1. Sol menüden **tarladan-sofraya** web servisine tıklayın → **Logs**.
-2. Önce `pip install` satırları akar (Build), sonra açılışta şunları görmelisiniz:
-   ```
-   Running upgrade  -> c612d580ebbd, ilk sema (hafta 3-7 tum tablolar)
-   Başlangıç verileri eklendi.
-   Demo verisi eklendi: 2 üretici, 1 müşteri.
-   Listening at: http://0.0.0.0:10000
-   ```
-3. Üstte durum **Live** (yeşil) olunca hazırdır. İlk kurulum 5-10 dakika sürebilir.
-
-### 5. Aktif URL'yi aç ve dene
-
-Servis sayfasının üstündeki adres (ör. `https://tarladan-sofraya.onrender.com`; ad doluysa sonuna ek gelir).
-
-Sunumda gösterilecek akış:
-
-1. **Ana sayfa** ve **İlanlar**: 6 demo ilan görünür.
-2. **Müşteri** ile giriş: `musteri@example.com` / DEMO_PASSWORD
-   → ilan aç → **Sepete ekle** → iki farklı üreticiden ürün ekleyin → **Siparişe geç** → adres yazın
-   → "2 ayrı sipariş oluşturuldu" → sipariş detayında **Öde** → test kartı `4111 1111 1111 1111` (Hafta 9).
-3. **Üretici** ile giriş: `uretici1@example.com` (veya `uretici2@example.com`) / DEMO_PASSWORD
-   → **Siparişler** → ödenmiş sipariş → **Kargoya verdim**. **İlanlarım**'da stoğun düştüğünü gösterin.
-4. Müşteriye dönüp **Teslim alındı**.
-5. Doğrulama örneği: stoktan fazla miktar girip "Stokta yalnızca ... var" hatasını gösterin.
-
-> Demo hesaplar uydurmadır (KVKK): `example.com` alan adı örnekler için ayrılmıştır, gerçek kişiye ait değildir.
-
-### 6. Adresi README'ye yaz
-
-`README.md` başındaki **Canlı adres** satırına URL'yi yazın, commit + push. (Render her push'ta otomatik yeniden kurar.)
-
----
-
-## Sorun çözme
-
-| Belirti (Logs'ta) | Sebep | Çözüm |
+| Seçenek | Artı | Eksi |
 |---|---|---|
-| Sayfa ilk açılışta 30-60 sn bekliyor | Ücretsiz servis 15 dk boşta kalınca uyur | Normal. Sunumdan birkaç dakika önce adresi bir kez açın |
-| `RuntimeError: SECRET_KEY ortam değişkeni tanımlanmamış` | Değişken yok | Web servis → **Environment** → `SECRET_KEY` ekle (Generate) → Save |
-| `failed to resolve host 'dpg-...'` | Web servisi ile veri tabanı farklı bölgelerde (iç adres yalnızca aynı bölgede çalışır) | İkisini aynı bölgede kurun. Bu projede yaşandı: render.yaml'daki `region` satırı kaldırıldı, web servisi silinip Blueprint yeniden senkronlandı |
-| `could not translate host name` / `connection refused` | `DATABASE_URL` yanlış | Veri tabanı sayfasından **Internal Database URL**'yi kopyalayıp `DATABASE_URL`'ye yapıştırın |
-| `relation "users" does not exist` | Tablolar kurulmamış | Start Command'in `flask db upgrade && ...` ile başladığını kontrol edin |
-| `DEMO_PASSWORD tanımlı değil` | Değer girilmemiş | Environment → `DEMO_PASSWORD` ekle → **Manual Deploy → Deploy latest commit** |
-| `ModuleNotFoundError: psycopg` | requirements eksik | `requirements.txt`'te `psycopg[binary]` satırı olmalı, push edin |
-| Yüklenen ürün resimleri yeniden kurulumdan sonra kayboldu | Ücretsiz servisin diski kalıcı değil | Bilinen sınır; ileride bulut depolama (S3/Cloudinary) kullanılabilir. Veriler PostgreSQL'de olduğu için kaybolmaz |
-| 30 gün sonra veri tabanı hatası | Render'ın ücretsiz PostgreSQL'i 30 günde dolar | Yeni ücretsiz veri tabanı açıp `DATABASE_URL`'yi değiştirin (veya Neon.tech gibi kalıcı ücretsiz PostgreSQL) |
+| **Render** (seçilen, web) | GitHub'dan otomatik kurulum, `render.yaml` ile tanım, ücretsiz HTTPS | Ücretsiz planda uyku ve geçici disk; ücretsiz PostgreSQL 30 gün |
+| **Neon** (seçilen, veritabanı) | Ücretsiz PostgreSQL, süresi dolmaz | Ayrı bir hizmet; bağlantı adresini elle girmek gerekir |
+| PythonAnywhere | Python'a özel, kolay | Ücretsiz planda dış internete erişim kısıtlı (yapay zekâ API'si için sorun) |
+| Fly.io / Railway | Kalıcı disk, Docker | Kart veya kredi gerekebilir; daha teknik |
+| Kendi sunucusu (VPS) | Tam kontrol | Bakım, güvenlik güncellemeleri ve HTTPS sizin işiniz |
+| Masaüstü `.exe` (`build_exe.py`) | İnternetsiz, tek tık | Yalnızca o bilgisayar; çok kullanıcılı değil |
 
-## Blueprint çalışmazsa: elle kurulum
-
-1. **New + → PostgreSQL** → Name `tarladan-sofraya-db`, Region (web servisiyle AYNI olmalı), Plan Free → Create. Açılınca **Internal Database URL**'yi kopyalayın.
-2. **New + → Web Service** → haftal-k reposu →
-   - Runtime: Python 3, Region: veri tabanıyla aynı, Plan: Free
-   - Build Command: `pip install -r requirements.txt`
-   - Start Command: `flask db upgrade && flask seed-db && flask seed-demo && gunicorn run:app --bind 0.0.0.0:$PORT`
-3. **Environment Variables**: `FLASK_APP=run.py`, `FLASK_ENV=production`, `SECRET_KEY` (Generate), `DATABASE_URL` (1. adımdaki adres), `DEMO_PASSWORD`, `PYTHON_VERSION=3.12.7` → **Create Web Service**.
-
-## Bu kurulum yerelde denendi
-
-Gönderilmeden önce aynı komutlar gerçek bir PostgreSQL 16 ve gunicorn ile çalıştırıldı:
-`flask db upgrade` tabloları kurdu, `flask seed-demo` ikinci kez çalışınca hiçbir şeyi tekrar eklemedi, tarayıcıda
-müşteri sepete ekleme → sipariş → ödeme ve üretici siparişi görme akışı hatasız tamamlandı.
+**Karar:** Ders projesi için ücret ödemeden, GitHub'a push ile kendiliğinden güncellenen bir adres istendi. Render'ın
+eksiklerini proje içinde giderdik: fotoğraflar veritabanında, veritabanı Neon'da, uzun istekler için zaman aşımı ayarı.

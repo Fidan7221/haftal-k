@@ -9,7 +9,7 @@
   <div class="row g-4">
     <div class="col-lg-7">
       <div class="card border-0 shadow-sm"><div class="card-body p-4">
-        <form method="post" novalidate>
+        <form method="post" novalidate data-yukleniyor="Sipariş oluşturuluyor…">
           {{ form.hidden_tag() }}
           {{ render_field(form.shipping_address, rows=3, placeholder="Mahalle, sokak, no, ilçe / il") }}
           {{ render_field(form.note, placeholder="Örn. Akşam 18:00'den sonra teslim") }}

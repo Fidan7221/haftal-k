@@ -16,7 +16,10 @@
 
 {% macro listing_card(listing) %}
   <div class="card product-card h-100 border-0 shadow-sm">
-    <a href="{{ url_for('listing.detail', listing_id=listing.id) }}" class="text-reset text-decoration-none">
+    {# Hafta 14: Resim bağlantısı klavye/ekran okuyucudan gizli: aynı ilana başlıktaki bağlantı zaten var
+       (stretched-link tüm kartı tıklanabilir yapar). Yoksa her ilan iki kez okunur, iki kez Tab gerekir. #}
+    <a href="{{ url_for('listing.detail', listing_id=listing.id) }}" class="text-reset text-decoration-none"
+       tabindex="-1" aria-hidden="true">
       {{ product_image(listing.product, "product-thumb card-img-top") }}
     </a>
     <div class="card-body d-flex flex-column">

@@ -54,6 +54,15 @@ body { background: #f6f8f4; }
 
 .stat-card { border: 0; border-left: 4px solid var(--farm); }
 
+/* Hafta 14: Klavye odağı belirgin olsun (yalnızca klavyeyle gezerken görünür, fareyle tıklamada değil) */
+a:focus-visible, .btn:focus-visible, .nav-link:focus-visible, summary:focus-visible {
+  outline: 3px solid #f9a825;
+  outline-offset: 2px;
+}
+.skip-link { position: absolute; top: .5rem; left: .5rem; z-index: 2000;
+  background: #fff; color: #1b5e20; padding: .5rem 1rem; border-radius: .375rem; font-weight: 600; }
+.navbar .nav-link.active { font-weight: 600; text-decoration: underline; text-underline-offset: .35rem; }
+
 /* Odak halkası marka rengiyle */
 .form-control:focus, .form-check-input:focus {
   border-color: var(--farm);

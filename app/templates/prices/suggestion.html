@@ -66,7 +66,7 @@
                 {{ result.prediction.created_at.strftime('%d.%m.%Y %H:%M') }} · {{ result.prediction.model_name }}
                 {% if result.from_cache %}· kayıtlı{% endif %}
               </span>
-              <form method="post">
+              <form method="post" data-yukleniyor="Hesaplanıyor…">
                 {{ form.csrf_token }}
                 <button class="btn btn-sm btn-outline-success"><i class="bi bi-arrow-repeat"></i> Yeniden hesapla</button>
               </form>

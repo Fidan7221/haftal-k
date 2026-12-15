@@ -37,7 +37,7 @@
       <div class="d-flex justify-content-between mb-3">
         <span>Ödenecek tutar</span><span class="fs-5 fw-bold text-farm">{{ tl(order.total_amount) }}</span>
       </div>
-      <form method="post" novalidate autocomplete="off">
+      <form method="post" novalidate autocomplete="off" data-yukleniyor="Ödeme yapılıyor…">
         {{ form.csrf_token }}
         {{ render_field(form.card_holder, autocomplete="cc-name") }}
         {{ render_field(form.card_number, inputmode="numeric", autocomplete="cc-number", placeholder="4111 1111 1111 1111") }}

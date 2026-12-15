@@ -1,76 +1,129 @@
-# Mimari Şema (Hafta 3)
+# Mimari
 
-**Proje:** Çiftçi Doğrudan Satış ve Fiyat Takip Platformu
-**Teknoloji:** Python + Flask, SQLAlchemy (ORM), SQLite, Bootstrap 5
+**Proje:** Tarladan Sofraya — Çiftçi Doğrudan Satış ve Fiyat Takip Platformu
+**Teknoloji:** Python 3.12 + Flask 3, SQLAlchemy 2 (ORM), Alembic (migration), Jinja2 + Bootstrap 5, pytest
+**Çalışma ortamları:** yerel (SQLite) · canlı (Render web servisi + Neon PostgreSQL) · masaüstü (.exe, SQLite)
 
-## 1. Katmanlı mimari
+> Hafta 3'te kurulan katmanlı yapı aynen korunuyor. Bu belge Hafta 14'te projenin bugünkü hâline göre
+> güncellendi (harici servisler, yapay zekâ, değerlendirme, rapor, bildirim). Veri modeli: [ER_DIYAGRAMI.md](ER_DIYAGRAMI.md),
+> adresler ve komutlar: [API.md](API.md), dağıtım: [CANLI_YAYIN.md](CANLI_YAYIN.md).
+
+## 1. Katmanlar ve dış servisler
 
 ```
- Tarayıcı (kullanıcı)
-        │  HTTP isteği (GET / POST + CSRF)
+ Tarayıcı (müşteri / üretici / yönetici)
+        │  HTTP (GET; POST + CSRF anahtarı)
         ▼
-┌───────────────────────────────────────────────┐
-│ SUNUM KATMANI                                 │
-│ app/routes/      → hangi adres, hangi sayfa   │
-│ app/forms/       → form alanları + doğrulama  │
-│ app/templates/   → HTML (Jinja2)              │
-│ app/static/      → CSS, JS, görseller         │
-└───────────────────────┬───────────────────────┘
-                        ▼
-┌───────────────────────────────────────────────┐
-│ İŞ KATMANI                                    │
-│ app/services/    → iş kuralları               │
-│   (stok negatif olamaz, siparişi olan ürün    │
-│    silinmez, kayıtta yalnızca müşteri/üretici)│
-│ app/utils/       → rol dekoratörü, görsel     │
-└───────────────────────┬───────────────────────┘
-                        ▼
-┌───────────────────────────────────────────────┐
-│ VERİ KATMANI                                  │
-│ app/repositories/ → sorgular (CRUD)           │
-│ app/models/       → tablolar ve ilişkiler     │
-└───────────────────────┬───────────────────────┘
-                        ▼
-                 SQLite (instance/app.db)
+┌──────────────────────────────────────────────────────────────┐
+│ SUNUM          app/routes/     hangi adres, hangi sayfa, yetki │
+│                app/forms/      form alanları + ilk doğrulama   │
+│                app/templates/  HTML (Jinja2), app/static/      │
+└──────────────────────────────┬───────────────────────────────┘
+                               ▼
+┌──────────────────────────────────────────────────────────────┐
+│ İŞ             app/services/   iş kuralları (asıl doğrulama)   │
+│                app/ai/         trend + yapay zekâ önerisi      │
+│                app/utils/      rol dekoratörü, fotoğraf        │
+└───────────────┬──────────────────────────────┬───────────────┘
+                ▼                              ▼
+┌──────────────────────────────┐  ┌────────────────────────────┐
+│ VERİ  app/repositories/      │  │ ENTEGRASYON app/integrations│
+│       app/models/            │  │  http.py (timeout, 429,    │
+└───────────────┬──────────────┘  │  yeniden deneme), fiyat,   │
+                ▼                 │  ödeme                     │
+   SQLite (yerel) / PostgreSQL    └─────────────┬──────────────┘
+   (canlı: Neon)                                ▼
+                                   Hal fiyatı API · Ödeme API ·
+                                   Google Gemini / Anthropic Claude
+                                   (testlerde ve varsayılan: sahte)
 ```
 
-**Kural:** Her katman yalnızca bir alttakini çağırır. Rota doğrudan SQL yazmaz, servisi çağırır;
-servis veri tabanına repository üzerinden ulaşır.
+**Kurallar**
+- Her katman yalnızca bir alttakini çağırır. Rota SQL yazmaz, servisi çağırır; servis veriye repository üzerinden ulaşır.
+- **Rotalar dış servise doğrudan istek atmaz.** Fiyat, ödeme ve yapay zekâ çağrıları servis → `app/integrations/http.py`
+  üzerinden gider: her istekte zaman aşımı var, hatalar tek tip (`IntegrationError`), kullanıcıya güvenli Türkçe mesaj gösterilir.
+- **Doğrulama üç katmanda:** form (hızlı geri bildirim), servis (asıl kural; form atlanabilir), veritabanı kısıtı (son savunma).
 
 ## 2. Neden katmanlı mimari?
 
-- **Sorumluluk ayrımı:** Arayüzü değiştirmek iş kurallarını bozmaz; veri tabanını değiştirmek rotaları etkilemez.
-- **Test kolaylığı:** İş kuralları servislerde olduğu için `tests/` içinde tek tek denenebilir.
-- **Güvenlik:** Yetki ve doğrulama yalnızca arayüzde değil, sunucu tarafındaki servis/dekoratörde de yapılır.
-- **Takım çalışması:** Herkes farklı katmanda/modülde çalışabilir.
+- **Sorumluluk ayrımı:** Arayüzü değiştirmek iş kurallarını bozmaz; SQLite'tan PostgreSQL'e geçmek rotaları etkilemedi.
+- **Test kolaylığı:** Kurallar servislerde olduğu için HTTP olmadan birim testi yazılabiliyor (Hafta 13: 128 birim testi).
+- **Güvenlik:** Yetki ve doğrulama sunucu tarafında, servis ve dekoratörde yapılır; yalnızca arayüze bırakılmaz.
+- **Değiştirilebilirlik:** Sahte ödeme servisinden gerçeğine, Claude'dan Gemini'ye geçiş yalnızca bir ayar
+  (`USE_MOCK_APIS`, `AI_PROVIDER`); servis kodu değişmez.
 
-Kaçınılan hata: "Her şeyi tek dosyada / tek katmanda toplamak" (ör. SQL'i doğrudan rota fonksiyonuna yazmak).
+Kaçınılan hata: Her şeyi tek dosyada/katmanda toplamak (ör. SQL'i ya da dış API çağrısını doğrudan rotaya yazmak).
 
-## 3. Klasör yapısının mantığı
+## 3. Modüller
 
-| Klasör | Katman | Neden ayrı? |
+| Modül | Rota | Servis | Ne yapar | Hafta |
+|---|---|---|---|---|
+| Kimlik doğrulama | `auth_routes` | `auth_service`, `login_limiter` | Kayıt, giriş, roller, 5 hatada 5 dk kilit | 5 |
+| Üretici ve ürün | `producer_routes` | `producer_service`, `category_service` | Profil, ürün, stok, fotoğraf | 6 |
+| İlan / Pazar | `listing_routes` | `listing_service` | İlan aç/düzenle/kapat, herkese açık pazar | 7 |
+| Sepet | `cart_routes` | `cart_service` | Sepet, miktar kuralları, sepetten siparişe | 7 |
+| Sipariş | `order_routes` | `order_service` | Durum makinesi (ödendi → kargoda → teslim / iptal) | 7 |
+| Yönetici | `admin_routes` | (çeşitli) | Panel, kategoriler, siparişler, moderasyon, AI günlüğü | 6, 8, 11 |
+| Ödeme | `order_routes.pay` | `payment_service` + `integrations/payment_api` | Kartla ödeme, iade, test modu | 9 |
+| Hal fiyatları | `price_routes` | `price_service` + `integrations/price_api` | Fiyat çekme, liste | 9 |
+| Satış zamanı önerisi | `price_routes.suggestion` | `ai_service` + `ai/trend`, `ai/llm_advisor` | Regresyon + yapay zekâ önerisi, doğrulama | 10 |
+| Değerlendirme ve itibar | `order_routes`, `producer_routes`, `admin_routes` | `review_service` | Puan/yorum, Bayes itibarı, kötüye kullanım önleme | 11 |
+| Rapor ve bildirim | `report_routes` | `report_service`, `notification_service` | Satış raporu, CSV, bildirimler | 12 |
+
+## 4. Klasör yapısı
+
+| Klasör / dosya | Katman | İçerik |
 |---|---|---|
-| `app/routes/` | Sunum | Modül başına bir dosya (auth, producer, admin, main) |
-| `app/forms/` | Sunum | Girdi doğrulaması tek yerde |
-| `app/templates/` | Sunum | Rol başına alt klasör (producer, customer, admin) |
-| `app/services/` | İş | İş kuralları arayüzden bağımsız |
-| `app/repositories/` | Veri | Tekrarlanan sorgular tek yerde |
-| `app/models/` | Veri | Tablo başına bir dosya |
-| `tests/` | — | Otomatik testler (pytest) |
-| `docs/` | — | ER diyagramı, mimari, güvenlik notu, modül açıklamaları |
-| `migrations/`, `src/` | — | Hafta 4 Node.js + SQLite veri tabanı alıştırması |
-| `instance/` | — | Yerel veri tabanı dosyası (git'e gönderilmez) |
+| `app/__init__.py` | — | Uygulama fabrikası (`create_app`), şablon filtreleri, `flask` komutları |
+| `app/routes/` | Sunum | Modül başına bir Blueprint |
+| `app/forms/` | Sunum | WTForms formları (CSRF dahil) |
+| `app/templates/` | Sunum | Rol/modül başına alt klasör; `_macros.html`, `_shop_macros.html` ortak parçalar |
+| `app/services/` | İş | İş kuralları |
+| `app/ai/` | İş | `trend.py` (yapay zekâsız analiz), `llm_advisor.py` (istem, çağrı, doğrulama) |
+| `app/integrations/` | Entegrasyon | Ortak HTTP katmanı, fiyat ve ödeme istemcileri (gerçek + sahte) |
+| `app/repositories/` | Veri | Sorgular |
+| `app/models/` | Veri | Tablolar ve ilişkiler |
+| `migrations_flask/` | Veri | Alembic migration'ları (`flask db upgrade`) |
+| `config.py` | — | Ortam ayarları; gizli değerler yalnızca ortam değişkeninden |
+| `scripts/` | — | Başlangıç ve demo verisi, ER diyagramı üretici |
+| `tests/` | — | 300+ otomatik test (birim + entegrasyon) |
+| `docs/` | — | Teknik belgeler ve haftalık raporlar |
+| `run.py`, `gunicorn.conf.py`, `render.yaml` | — | Yerel çalıştırma, canlı sunucu ayarı, Render tanımı |
+| `masaustu.py`, `build_exe.py` | — | Masaüstü (.exe) sürümü |
+| `migrations/`, `src/` | — | Hafta 4 Node.js + SQLite alıştırması (uygulama kullanmaz) |
 
-## 4. Bir isteğin yolculuğu (örnek: üretici ürün ekler)
+## 5. Bir isteğin yolculuğu
 
-1. `POST /uretici/urunler/yeni` → `producer_routes.py` (`@role_required(PRODUCER)` rolü kontrol eder)
-2. `ProductForm` alanları doğrular (zorunlu alanlar, stok ≥ 0, görsel uzantısı/boyutu)
-3. `producer_service.create_product` iş kurallarını uygular (kategori var mı, birim geçerli mi, görsel gerçek mi)
-4. `ProductRepository` kaydı ekler ve `commit` eder
-5. Veri tabanı kısıtları (FK, NOT NULL, CHECK) son savunma hattıdır
-6. Rota kullanıcıyı ürün listesine yönlendirir
+**Örnek 1: Üretici ürün ekler** (`POST /uretici/urunler/yeni`)
+1. `producer_routes.new_product`: `@role_required(PRODUCER)` rolü, Flask-WTF CSRF anahtarını kontrol eder.
+2. `ProductForm` alanları doğrular (zorunlu alan, stok ≥ 0, görsel uzantısı ve 5 MB sınırı).
+3. `producer_service.create_product` iş kurallarını uygular (kategori var mı, birim geçerli mi, dosya gerçekten resim mi);
+   fotoğraf `product_images` tablosuna yazılır.
+4. Repository kaydı ekler ve **tek işlemde** commit eder; hata olursa fotoğraf da geri alınır.
+5. Veritabanı kısıtları (FK, NOT NULL, CHECK) son savunma hattıdır.
 
-## 5. Sözlü sınav: "Katmanlı mimariyi neden tercih ettin?"
+**Örnek 2: Müşteri öder** (`POST /siparislerim/<id>/odeme`)
+1. Rota siparişin bu müşteriye ait olduğunu kontrol eder (değilse 404).
+2. `PaymentForm`: Luhn ve son kullanma kontrolü; hatalı kart dış servise hiç gitmez.
+3. `payment_service.pay_order`: ödeme kaydı `INITIATED` olarak yazılır → `integrations/payment_api` (zaman aşımı,
+   `Idempotency-Key`) → başarılıysa sipariş `PAID` olur ve **aynı işlemde** üreticiye bildirim kaydedilir.
+4. Ret veya zaman aşımında ödeme `FAILED`; sipariş "ödeme bekleniyor"da kalır, kullanıcı nedenini görür.
+
+## 6. Ortamlar
+
+| | Yerel | Canlı | Masaüstü |
+|---|---|---|---|
+| Ayar sınıfı | `DevelopmentConfig` | `ProductionConfig` | `ProductionConfig` (HTTP çerezine izinli) |
+| Veritabanı | SQLite `instance/app.db` | PostgreSQL (Neon) | SQLite `%LOCALAPPDATA%\TarladanSofraya\veri.db` |
+| Web sunucusu | `python run.py` (Flask) | gunicorn (`gunicorn.conf.py`) | waitress |
+| Gizli değerler | `.env` dosyası | Render ortam değişkenleri | ilk açılışta rastgele üretilir |
+| Dış servisler | sahte (varsayılan) | sahte ödeme ve fiyat, Gemini | sahte |
+
+Testler `TestingConfig` ile bellekte SQLite kullanır; internete çıkmaz, anahtar istemez.
+
+## 7. Sözlü sınav: "Katmanlı mimariyi neden tercih ettin?"
 
 Her katmanın tek bir görevi olsun diye. Arayüz, iş kuralları ve veri erişimi ayrı olunca bir yerdeki değişiklik
-diğerini bozmuyor, kodu test etmek kolaylaşıyor ve güvenlik kontrolü sadece arayüze bırakılmıyor.
+diğerini bozmuyor. Örneğin veritabanını SQLite'tan PostgreSQL'e, sonra Render'dan Neon'a taşıdım; rotalarda hiçbir şey
+değişmedi. İş kuralları servislerde olduğu için testleri HTTP olmadan yazabildim. Güvenlik kontrolü yalnızca arayüze
+bırakılmıyor.

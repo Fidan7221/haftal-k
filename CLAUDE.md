@@ -4,15 +4,15 @@
 dersinin haftalık projesi. Kod, yorumlar, belgeler ve kullanıcı arayüzü **Türkçe**; yeni kod da
 Türkçe yorumlu ve öğrencinin sözlü sınavda anlatabileceği sadelikte olmalı.
 
-- Sürüm: `0.13.1` (`app/__init__.py` → `__version__`; CHANGELOG ile aynı tutulur)
+- Sürüm: `0.14.0` (`app/__init__.py` → `__version__`; CHANGELOG ile aynı tutulur)
 - Teknoloji: Python 3 + Flask, SQLAlchemy, SQLite (yerel) / PostgreSQL (Neon; web servisi Render'da), Bootstrap 5, pytest
-- Haftalık ders planı README'deki "Haftalara göre durum" tablosunda. Sıradaki: **Hafta 14 — Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı**
+- Haftalık ders planı README'deki "Haftalara göre durum" tablosunda. Sıradaki: **Hafta 15**
 
 ## Komutlar
 
 ```
 python run.py                     # http://127.0.0.1:5000
-python -m pytest                  # 302 test, ~3 dk
+python -m pytest                  # 317 test, ~3 dk
 flask db upgrade                  # migration'lar migrations_flask/ içinde (migrations/ Hafta 4 Node.js'e ait)
 flask seed-db / seed-demo / create-admin
 flask remove-demo-listings        # demo ilanlarını Pazar'dan kaldırır (Render açılışında çalışır)
@@ -128,6 +128,17 @@ python build_exe.py               # masaüstü .exe (masaustu.py)
   hemen `db.session.add` (yoksa SAWarning autoflush). `test_regressions.py`: H-xx numaralı düzeltilmiş hatalar.
 - Düzeltilen hata listesi ve bilinen hatalar: `docs/HAFTA13_TEST_HATA_AYIKLAMA.md` (yeni hata düzeltince oraya ekle).
 - GitHub Actions `.github/workflows/testler.yml` (Python 3.12, anahtarsız; dış servisler sahte).
+
+## Hafta 14 — Dokümantasyon, arayüz, dağıtım hazırlığı (v0.14.0)
+
+- README sıfırdan yazıldı; Hafta 4 Node.js bölümü `docs/HAFTA4_VERITABANI.md`'de. Teknik belgeler: `docs/MIMARI.md`,
+  `docs/API.md` (tüm adresler), `docs/ER_DIYAGRAMI.md` (blok `python scripts/er_diyagrami.py --yaz` ile üretilir,
+  elle düzenleme), `docs/CANLI_YAYIN.md` (Render + Neon).
+- `tests/test_docs.py` belgeleri koda göre denetler: yeni ortam değişkeni → README + `.env.example`; yeni `flask`
+  komutu → README; yeni adres → `docs/API.md`; model değişikliği → ER betiği. Bunları yapmazsan test kırılır.
+- `tests/test_accessibility.py`: her rolle 28 sayfa; alt'sız resim, etiketsiz alan, adsız bağlantı/düğme, tekrarlanan
+  id, tek h1. Yeni sayfa eklersen `PAGES`'e ekle. Menü bağlantıları `base.html`'deki `nav_item` makrosuyla
+  (`aria-current`); "İçeriğe geç" → `#icerik`. Uzun süren formlara `data-yukleniyor="…"` (düğmeyi kilitler, `static/js/app.js`).
 
 ## Bilinen açık noktalar
 

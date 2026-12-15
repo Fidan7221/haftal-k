@@ -1,269 +1,191 @@
-# Çiftçi Doğrudan Satış ve Fiyat Takip Platformu ("Tarladan Sofraya")
+# Tarladan Sofraya — Çiftçi Doğrudan Satış ve Fiyat Takip Platformu
 
-Üreticinin (çiftçinin) ürünlerini aracısız sattığı, tüketicinin hal fiyatlarını takip edebildiği web platformu.
-Bilgisayar Uygulamaları I — Proje Tabanlı Ders, Bingöl Üniversitesi Bilgisayar Programcılığı.
-
-**Teknoloji:** Python 3 + Flask, SQLAlchemy, SQLite (yerel) / PostgreSQL (canlı), Bootstrap 5, pytest, Render
-**Canlı adres:** https://tarladan-sofraya.onrender.com
-**Sürüm:** `v0.13.0` (Hafta 13: test ve hata ayıklama · [değişiklik günlüğü](CHANGELOG.md))  
 [![Testler](https://github.com/Fidan7221/haftal-k/actions/workflows/testler.yml/badge.svg)](https://github.com/Fidan7221/haftal-k/actions/workflows/testler.yml)
-**Belgeler:** [Mimari şema](docs/MIMARI.md) · [ER diyagramı](docs/ER_DIYAGRAMI.md) ·
-[Güvenlik notu (Hafta 5)](docs/GUVENLIK_NOTU.md) · [Üretici ve Ürün modülü (Hafta 6)](docs/MODUL_URETICI_URUN.md) ·
-[İlan, Sepet, Sipariş (Hafta 7)](docs/MODUL_ILAN_SEPET_SIPARIS.md) · [Canlı yayın rehberi (Hafta 7)](docs/CANLI_YAYIN.md) ·
-[Ara sürüm ve entegrasyon (Hafta 8)](docs/HAFTA8_ARA_SURUM.md) · [API entegrasyonu (Hafta 9)](docs/HAFTA9_API_ENTEGRASYONU.md) ·
-[Yapay zekâ bileşeni (Hafta 10)](docs/HAFTA10_YAPAY_ZEKA.md) · [Değerlendirme ve itibar (Hafta 11)](docs/HAFTA11_DEGERLENDIRME_ITIBAR.md) · [Rapor ve bildirimler (Hafta 12)](docs/HAFTA12_RAPOR_BILDIRIM.md) · [Test ve hata ayıklama (Hafta 13)](docs/HAFTA13_TEST_HATA_AYIKLAMA.md) ·
-[Demo senaryosu](docs/DEMO_SENARYOSU.md) ·
-[AI kullanım günlüğü](docs/AI_KULLANIM_GUNLUGU.md) · [İlerleme raporu](docs/ILERLEME_RAPORU.md) · [Sözlü hazırlık (Hafta 8)](docs/SOZLU_HAFTA8.md)
+
+Üreticinin (çiftçinin) ürünlerini aracısız sattığı, müşterinin doğrudan üreticiden aldığı ve hal fiyatlarının
+takip edilebildiği bir web uygulaması. Bilgisayar Uygulamaları I — Proje Tabanlı Ders, Bingöl Üniversitesi
+Bilgisayar Programcılığı.
+
+- **Canlı adres:** https://tarladan-sofraya.onrender.com (ilk açılış 30-50 sn sürebilir; ücretsiz sunucu uyur)
+- **Sürüm:** `v0.14.0` · [değişiklik günlüğü](CHANGELOG.md)
+- **Teknoloji:** Python 3.12+ · Flask 3 · SQLAlchemy 2 · Alembic · Jinja2 + Bootstrap 5 · pytest ·
+  SQLite (yerel) / PostgreSQL (canlı, Neon) · Render
+
+## İçindekiler
+[Özellikler](#özellikler) · [Hızlı kurulum](#hızlı-kurulum) · [Ortam değişkenleri](#ortam-değişkenleri) ·
+[Komutlar](#komutlar) · [Testler](#testler) · [Canlıya alma](#canlıya-alma) · [Proje yapısı](#proje-yapısı) ·
+[Belgeler](#belgeler) · [Sorun giderme](#sorun-giderme) · [Haftalara göre durum](#haftalara-göre-durum)
+
+## Özellikler
+
+| Kim | Ne yapabilir |
+|---|---|
+| **Herkes** | Pazar'da ilanları arar ve süzer, ürün sayfasında üretici itibarını ve "Satın aldı" etiketli yorumları görür, hal fiyatlarını takip eder |
+| **Müşteri** | Sepet, sipariş, kartla ödeme (test modu), sipariş takibi, teslim alınan ürünü değerlendirme, bildirimler |
+| **Üretici** | Ürün ve fotoğraf, stok, ilan açma, gelen siparişleri kargolama, **yapay zekâ destekli satış zamanı önerisi**, satış raporu (grafik, CSV), değerlendirmeler, bildirimler |
+| **Yönetici** | Panel özeti, kategoriler, tüm siparişler, değerlendirme moderasyonu, hal fiyatı güncelleme, platform satış raporu, yapay zekâ günlüğü |
+
+Öne çıkan teknik özellikler: katmanlı mimari, rol ve sahiplik kontrolü, CSRF, hatalı giriş kilidi, zaman aşımı ve
+yeniden deneme yapan dış servis katmanı, yapay zekâ çıktısını doğrulama ve kural tabanlı yedek öneri, 300+ otomatik test.
+
+## Hızlı kurulum
+
+**Gereksinimler:** [Python 3.12 veya üstü](https://www.python.org/downloads/) ve Git. İnternet yalnızca paket
+kurulumu için gerekir; uygulama varsayılan olarak sahte (test) ödeme, fiyat ve yapay zekâ servisleriyle çalışır.
+
+```bash
+git clone https://github.com/Fidan7221/haftal-k.git tarladan-sofraya
+cd tarladan-sofraya
+python -m venv venv
+```
+
+Sanal ortamı açın:
+
+| Windows (PowerShell / CMD) | macOS / Linux |
+|---|---|
+| `venv\Scripts\activate` | `source venv/bin/activate` |
+
+```bash
+pip install -r requirements.txt
+```
+
+`.env` dosyasını oluşturun ve içindeki `SECRET_KEY`'i değiştirin (`DEMO_PASSWORD`'e de bir parola yazarsanız demo
+hesaplar oluşur):
+
+| Windows | macOS / Linux |
+|---|---|
+| `copy .env.example .env` | `cp .env.example .env` |
+
+Rastgele bir `SECRET_KEY` üretmek için: `python -c "import secrets; print(secrets.token_hex(32))"`
+
+```bash
+flask db upgrade                 # tabloları oluşturur (instance/app.db)
+flask seed-db                    # roller ve kategoriler
+flask seed-demo                  # demo hesaplar ve ilanlar (.env'de DEMO_PASSWORD gerekir)
+flask fetch-prices --days 60     # örnek hal fiyatları (yapay zekâ önerisi bunlara bakar)
+python run.py                    # http://127.0.0.1:5000
+```
+
+**Demo hesaplar** (`flask seed-demo` sonrası, parola `.env`'deki `DEMO_PASSWORD`): `musteri@example.com`,
+`uretici1@example.com`, `yonetici@example.com`. Ya da **Kayıt Ol** ile müşteri veya üretici hesabı açın.
+Yönetici hesabı formdan açılamaz: `flask create-admin`.
+
+**Test ödemesi:** kart `4111 1111 1111 1111`, son kullanma ileri bir tarih (ör. `12/30`), CVC `123`.
+Reddedilen ödeme için `4000 0000 0000 0002`.
+
+## Ortam değişkenleri
+
+Yerelde `.env` dosyasından, canlıda Render panelinden okunur ([`config.py`](config.py)). **Gizli değerler asla koda
+veya git'e yazılmaz;** `.env` dosyası `.gitignore`'dadır.
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `FLASK_APP` | — | `run.py` (flask komutları için) |
+| `FLASK_ENV` | `development` | `development` / `production` (canlıda DEBUG kapalı, çerezler yalnızca HTTPS) |
+| `SECRET_KEY` | geliştirme anahtarı | Oturum çerezlerini imzalar. **Canlıda zorunlu**; yoksa uygulama bilerek açılmaz |
+| `DATABASE_URL` | boş → SQLite `instance/app.db` | PostgreSQL adresi (`postgresql://...`) |
+| `DEMO_PASSWORD` | boş → demo yok | Demo hesapların parolası (en az 8 karakter) |
+| `USE_MOCK_APIS` | `1` | `1`: sahte ödeme/fiyat servisi; `0`: aşağıdaki gerçek API'ler |
+| `PRICE_API_URL`, `PRICE_API_KEY` | boş | Gerçek hal fiyatı API'si |
+| `PAYMENT_API_URL`, `PAYMENT_API_KEY`, `PAYMENT_SECRET_KEY` | boş | Gerçek ödeme API'si |
+| `GEMINI_API_KEY` | boş | Google Gemini (ücretsiz katman) — yapay zekâ önerisi |
+| `ANTHROPIC_API_KEY` | boş | Anthropic Claude (ücretli) — Gemini yerine |
+| `AI_PROVIDER` | anahtara göre | `gemini` / `anthropic` |
+| `AI_MODEL` | `gemini-3.5-flash-lite` / `claude-opus-5-5` | Model adı |
+| `AI_ENABLED` | `1` | `0`: anahtar olsa bile yapay zekâ kapalı |
+
+Yapay zekâ anahtarı yoksa satış zamanı önerisi **kural tabanlı** (doğrusal regresyon) çalışır; uygulamanın geri kalanı etkilenmez.
+
+## Komutlar
+
+| Komut | Ne yapar |
+|---|---|
+| `flask db upgrade` | Veritabanını son şemaya yükseltir (`migrations_flask/`) |
+| `flask seed-db` | Rolleri ve kategorileri ekler (tekrar çalıştırmak güvenli) |
+| `flask seed-demo` | Demo hesap, ürün ve ilanları ekler (`DEMO_PASSWORD` gerekir) |
+| `flask remove-demo-listings` | Demo üreticilerin ilanlarını Pazar'dan kaldırır |
+| `flask create-admin` | Yönetici hesabı oluşturur |
+| `flask fetch-prices --days 60` | Hal fiyatlarını çeker (olan günleri tekrar çekmez; `--force`) |
+| `flask recompute-reputation` | Üretici itibar puanlarını yeniden hesaplar |
+| `python run.py` | Geliştirme sunucusu: http://127.0.0.1:5000 |
+| `python -m scripts.er_diyagrami --yaz` | ER diyagramını modellerden yeniden üretir |
+| `python build_exe.py` | Windows masaüstü sürümü (`dist/TarladanSofraya/`) |
+
+## Testler
+
+```bash
+python -m pytest                     # tüm testler
+python -m pytest -m unit             # yalnızca birim testleri (hızlı)
+python -m pytest -m integration      # yalnızca entegrasyon testleri
+python -m pytest --cov=app           # kapsam raporu
+```
+
+Testler internete çıkmaz ve anahtar istemez (sahte servisler). GitHub'da her push'ta otomatik çalışır (yukarıdaki rozet).
+Ayrıntı: [docs/HAFTA13_TEST_HATA_AYIKLAMA.md](docs/HAFTA13_TEST_HATA_AYIKLAMA.md).
+
+## Canlıya alma
+
+Web servisi Render'da (`render.yaml`), veritabanı Neon'da. `main` dalına push → Render kendiliğinden yeniden kurar ve
+açılışta `flask db upgrade` çalıştırır. Sıfırdan kurulum, ortam değişkenleri ve sık sorunlar:
+**[docs/CANLI_YAYIN.md](docs/CANLI_YAYIN.md)**.
+
+## Proje yapısı
+
+```
+app/
+  routes/         adresler ve sayfalar (modül başına bir Blueprint)
+  forms/          formlar ve ilk doğrulama
+  templates/      HTML (Jinja2)          static/  CSS, JS, örnek görseller
+  services/       iş kuralları           ai/      trend ve yapay zekâ önerisi
+  integrations/   dış servisler (HTTP katmanı, fiyat, ödeme)
+  repositories/   sorgular               models/  tablolar
+migrations_flask/ veritabanı migration'ları
+tests/            otomatik testler
+docs/             teknik belgeler ve haftalık raporlar
+config.py  run.py  gunicorn.conf.py  render.yaml  masaustu.py
+```
+
+Katmanların görevleri ve bir isteğin yolculuğu: [docs/MIMARI.md](docs/MIMARI.md).
+
+## Belgeler
+
+**Teknik:** [Mimari](docs/MIMARI.md) · [Veri modeli (ER)](docs/ER_DIYAGRAMI.md) · [Adresler ve API](docs/API.md) ·
+[Dağıtım](docs/CANLI_YAYIN.md) · [Güvenlik notu](docs/GUVENLIK_NOTU.md) · [Erişilebilirlik ve kullanılabilirlik](docs/HAFTA14_DOKUMANTASYON_DAGITIM.md#4-arayüz-ve-kullanılabilirlik-iyileştirmeleri)
+
+**Sunum ve süreç:** [Demo senaryosu](docs/DEMO_SENARYOSU.md) · [AI kullanım günlüğü](docs/AI_KULLANIM_GUNLUGU.md) ·
+[Değişiklik günlüğü](CHANGELOG.md) · [İlerleme raporu (Hafta 8)](docs/ILERLEME_RAPORU.md)
+
+## Sorun giderme
+
+| Sorun | Çözüm |
+|---|---|
+| `flask` komutu bulunamadı / uygulama bulunamadı | Sanal ortam açık mı? `.env` dosyası var mı (`FLASK_APP=run.py`)? |
+| `no such table` | `flask db upgrade` çalıştırın |
+| Eski `instance/app.db` ile `table already exists` | Bir kez `flask db stamp head`, sonra `flask db upgrade` |
+| Demo hesaplarla giriş olmuyor | `.env`'de `DEMO_PASSWORD` dolu mu? Sonra `flask seed-demo` |
+| Satış zamanı önerisi "kural tabanlı" | Normal: yapay zekâ anahtarı yoksa böyle çalışır. `GEMINI_API_KEY` ekleyin |
+| Öneri sayfası "fiyat yok" diyor | `flask fetch-prices --days 60` |
+| Canlıda ilk açılış yavaş / 503 | Ücretsiz sunucu uykudan uyanıyor; 30-50 sn bekleyip yenileyin |
 
 ## Haftalara göre durum
 
 | Hafta | Konu | Nerede |
 |---|---|---|
-| 3 | Kurulum, mimari, veri modeli | Bu README, `.gitignore`, `docs/MIMARI.md`, `docs/ER_DIYAGRAMI.md` |
-| 4 | Veritabanı tasarımı ve veri erişim katmanı | `migrations/*.sql`, `src/` (Node.js + SQLite), aşağıdaki "Hafta 4" bölümü |
+| 3 | Kurulum, mimari, veri modeli | `docs/MIMARI.md`, `docs/ER_DIYAGRAMI.md` |
+| 4 | Veritabanı tasarımı ve veri erişim katmanı (Node.js alıştırması) | `migrations/*.sql`, `src/`, [`docs/HAFTA4_VERITABANI.md`](docs/HAFTA4_VERITABANI.md) |
 | 5 | Kullanıcı yönetimi ve kimlik doğrulama | `app/services/auth_service.py`, `app/utils/decorators.py`, `docs/GUVENLIK_NOTU.md` |
 | 6 | Üretici ve ürün kaydı | `app/services/producer_service.py`, `app/routes/producer_routes.py`, `docs/MODUL_URETICI_URUN.md` |
-| 7 | İlan, sepet, sipariş + canlı yayın | `app/services/listing_service.py`, `cart_service.py`, `order_service.py`, `render.yaml`, `docs/MODUL_ILAN_SEPET_SIPARIS.md`, `docs/CANLI_YAYIN.md` |
-| 8 | **Vize:** entegrasyon, hata giderme, ara sürüm `v0.8.0` | `tests/test_integration.py`, `app/routes/admin_routes.py`, `CHANGELOG.md`, `docs/HAFTA8_ARA_SURUM.md`, `docs/DEMO_SENARYOSU.md` |
-| 9 | Harici API: hal fiyatı + ödeme, hata yönetimi `v0.9.0` | `app/integrations/`, `app/services/price_service.py`, `payment_service.py`, `tests/test_api_integration.py`, `docs/HAFTA9_API_ENTEGRASYONU.md` |
-| 10 | Yapay zekâ: fiyat trendi ve satış zamanı önerisi (Gemini ücretsiz / Claude) `v0.10.2` | `app/ai/`, `app/services/ai_service.py`, `tests/test_ai.py`, `docs/HAFTA10_YAPAY_ZEKA.md`, `docs/AI_KULLANIM_GUNLUGU.md` |
-| 11 | Değerlendirme ve itibar modülü `v0.11.0` | `app/services/review_service.py`, `app/repositories/review_repository.py`, `tests/test_reviews.py`, `docs/HAFTA11_DEGERLENDIRME_ITIBAR.md` |
-| 12 | Satış raporu ve bildirimler `v0.12.0` | `app/services/report_service.py`, `notification_service.py`, `app/routes/report_routes.py`, `tests/test_reports.py`, `docs/HAFTA12_RAPOR_BILDIRIM.md` |
-| 13 | Test ve hata ayıklama `v0.13.0` | `tests/test_unit_rules.py`, `tests/test_regressions.py`, `pytest.ini`, `.github/workflows/testler.yml`, `docs/HAFTA13_TEST_HATA_AYIKLAMA.md` |
+| 7 | İlan, sepet, sipariş + canlı yayın | `listing_service.py`, `cart_service.py`, `order_service.py`, `render.yaml`, `docs/MODUL_ILAN_SEPET_SIPARIS.md` |
+| 8 | **Vize:** entegrasyon, hata giderme, ara sürüm `v0.8.0` | `tests/test_integration.py`, `docs/HAFTA8_ARA_SURUM.md`, `docs/SOZLU_HAFTA8.md` |
+| 9 | Harici API: hal fiyatı + ödeme, hata yönetimi `v0.9.0` | `app/integrations/`, `docs/HAFTA9_API_ENTEGRASYONU.md` |
+| 10 | Yapay zekâ: fiyat trendi ve satış zamanı önerisi `v0.10.x` | `app/ai/`, `app/services/ai_service.py`, `docs/HAFTA10_YAPAY_ZEKA.md` |
+| 11 | Değerlendirme ve itibar `v0.11.0` | `app/services/review_service.py`, `docs/HAFTA11_DEGERLENDIRME_ITIBAR.md` |
+| 12 | Satış raporu ve bildirimler `v0.12.x` | `report_service.py`, `notification_service.py`, `docs/HAFTA12_RAPOR_BILDIRIM.md` |
+| 13 | Test ve hata ayıklama `v0.13.x` | `tests/`, `.github/workflows/testler.yml`, `docs/HAFTA13_TEST_HATA_AYIKLAMA.md` |
+| 14 | Dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı `v0.14.0` | Bu README, `docs/API.md`, `docs/HAFTA14_DOKUMANTASYON_DAGITIM.md` |
 
-## Flask uygulamasını çalıştırma (VS Code terminali)
+## Not
 
-```
-python -m venv venv
-venv\Scripts\activate            # Windows
-pip install -r requirements.txt
-copy .env.example .env            # sonra .env içindeki SECRET_KEY'i değiştir
-
-flask db upgrade                  # tabloları migrations_flask/ içindeki migration ile oluşturur
-                                  # (Eski instance/app.db'niz varsa bir kez: flask db stamp head)
-flask seed-db                     # roller ve kategoriler
-flask create-admin                # yönetici hesabı (isteğe bağlı)
-flask seed-demo                   # demo üretici/müşteri + ilanlar (.env'de DEMO_PASSWORD gerekir)
-flask recompute-reputation        # itibar puanlarını yeniden hesapla (Hafta 11)
-flask fetch-prices --days 60      # hal fiyatları (Hafta 9; varsayılan: sahte servis, internet gerekmez)
-
-python run.py                     # http://127.0.0.1:5000
-python -m pytest                  # testler (302 test)
-python -m pytest -m unit          # yalnızca birim testleri (128, hızlı)
-python -m pytest --cov=app        # kapsam raporu (%94)
-```
-
----
-
-# Hafta 4 — Veritabanı Tasarımı ve Veri Erişim Katmanı
-**Proje:** Çiftçi Doğrudan Satış ve Fiyat Takip Platformu
-**Teknoloji:** Node.js + SQLite (Node'un yerleşik `node:sqlite` modülü)
-
-> **Neden bu teknoloji?** SQLite tek bir dosyadır (`ciftci.db`); sunucu kurmak, şifre ayarlamak gerekmez.
-> Node.js 22.13+ sürümünde SQLite yerleşik geldiği için `npm install` ile **hiçbir paket kurulmaz**.
-> C# + SQL Server'a göre kurulumu çok daha kolaydır, ama SQL bilgisi birebir aynıdır.
-
----
-
-## 1. Visual Studio Code'da adım adım
-
-1. **Node.js kur:** https://nodejs.org → **LTS** sürümünü indir (22.13 veya üstü olmalı).
-   Kontrol: VS Code'da `Terminal > New Terminal` aç ve yaz:
-   ```
-   node --version
-   ```
-2. **Proje klasörünü aç:** Bu klasörü (`hafta4-veritabani`) masaüstüne çıkar →
-   VS Code'da `File > Open Folder` ile aç.
-3. **(Önerilen) Eklenti kur:** Sol menüdeki Extensions (Ctrl+Shift+X) → **"SQLite Viewer"** (Florian Klampfer).
-   Bununla `ciftci.db` dosyasına tıklayıp tabloları görebilirsin.
-4. **Tabloları oluştur (migration):**
-   ```
-   npm run migrate
-   ```
-5. **Sentetik veriyle doldur:**
-   ```
-   npm run seed
-   ```
-6. **CRUD + kısıt + transaction demosunu çalıştır:**
-   ```
-   npm run demo
-   ```
-7. **Her şeyi sıfırdan tek komutla** (hocaya gösterirken en pratiği):
-   ```
-   npm run hepsi
-   ```
-
-### Klasör yapısı
-```
-hafta4-veritabani/
-├── migrations/
-│   ├── 001_tablolari_olustur.sql   ← DDL: tablolar, ilişkiler, kısıtlar
-│   └── 002_indeksler.sql           ← DDL: indeksler (+ neden eklenmediği açıklamaları)
-├── src/
-│   ├── db.js              ← Bağlantı + PRAGMA foreign_keys + transaction yardımcısı
-│   ├── migrate.js         ← Migration aracı
-│   ├── seed.js            ← KVKK uyumlu sentetik veri
-│   ├── urunRepository.js  ← VERİ ERİŞİM KATMANI (CRUD)
-│   ├── demo.js            ← Testler / gösterim
-│   └── sifirla.js         ← Veritabanını siler
-├── package.json
-└── README.md
-```
-
----
-
-## 2. ER Modeli (Varlık-İlişki Diyagramı)
-
-```
- ┌────────────────────┐ 1          0..1 ┌────────────────────┐
- │     KULLANICI      │─────────────────│      URETICI       │
- ├────────────────────┤                 ├────────────────────┤
- │ PK id              │                 │ PK id              │
- │    kullanici_adi U │                 │ FK kullanici_id  U │
- │    eposta        U │                 │    ciftlik_adi     │
- │    rol (CHECK)     │                 │    il              │
- │    olusturma_tar.  │                 └─────────┬──────────┘
- └─────────┬──────────┘                           │ 1
-           │ 1                                    │
-           │                                      │ N
-           │ N                          ┌─────────┴──────────┐  1       N ┌────────────────────┐
- ┌─────────┴──────────┐                 │        URUN        │────────────│   FIYAT_GECMISI    │
- │      SIPARIS       │                 ├────────────────────┤            ├────────────────────┤
- ├────────────────────┤                 │ PK id              │            │ PK id              │
- │ PK id              │                 │ FK uretici_id      │            │ FK urun_id         │
- │ FK alici_id        │                 │    ad              │            │    fiyat (>0)      │
- │    tarih           │                 │    birim (CHECK)   │            │    tarih           │
- │    durum (CHECK)   │                 │    fiyat (>0)      │            └────────────────────┘
- └─────────┬──────────┘                 │    stok  (>=0)     │
-           │ 1                          │    aktif           │
-           │                            └──┬─────────────┬───┘
-           │ N                           1 │             │ 1
- ┌─────────┴──────────┐   N               │             │ N
- │   SIPARIS_KALEMI   │───────────────────┘   ┌─────────┴──────────┐   N      1 ┌────────────────────┐
- │    (ara tablo)     │                       │   URUN_KATEGORI    │────────────│      KATEGORI      │
- ├────────────────────┤                       │    (ara tablo)     │            ├────────────────────┤
- │ PK,FK siparis_id   │                       ├────────────────────┤            │ PK id              │
- │ PK,FK urun_id      │                       │ PK,FK urun_id      │            │    ad            U │
- │    miktar (>0)     │                       │ PK,FK kategori_id  │            │    aciklama        │
- │    birim_fiyat     │                       └────────────────────┘            └────────────────────┘
- └────────────────────┘
- PK = Birincil anahtar   FK = Yabancı anahtar   U = UNIQUE
-```
-
-**İlişkilerin özeti**
-
-| İlişki | Tür | Nasıl kuruldu |
-|---|---|---|
-| Kullanıcı – Üretici | 1 – 0..1 | `uretici.kullanici_id` FK + **UNIQUE** |
-| Üretici – Ürün | 1 – N | `urun.uretici_id` FK |
-| Ürün – Fiyat Geçmişi | 1 – N | `fiyat_gecmisi.urun_id` FK |
-| Kullanıcı (alıcı) – Sipariş | 1 – N | `siparis.alici_id` FK |
-| **Ürün – Kategori** | **N – N** | Ara tablo `urun_kategori` |
-| **Sipariş – Ürün** | **N – N** | Ek alanlı ara tablo `siparis_kalemi` (miktar, birim_fiyat) |
-
----
-
-## 3. Elle yazılıp açıklanan ilişki ve kısıt (Ödev Madde 3)
-
-**İlişki — `fk_uretici_kullanici`** (`001_tablolari_olustur.sql`):
-```sql
-CONSTRAINT fk_uretici_kullanici
-    FOREIGN KEY (kullanici_id) REFERENCES kullanici(id)
-    ON DELETE CASCADE
-```
-- `uretici.kullanici_id` değeri **mutlaka** `kullanici` tablosunda var olan bir `id` olmalı.
-- `kullanici_id` aynı zamanda `UNIQUE` olduğu için bir kullanıcının **en fazla bir** üretici profili olur → 1-1 ilişki.
-- `ON DELETE CASCADE`: kullanıcı hesabı silinirse üretici profili de otomatik silinir (profil, hesap olmadan anlamsız).
-
-**Kısıt — `CHECK (fiyat > 0)`** (`urun` tablosu):
-- Uygulamada bir hata olsa bile veritabanı 0 veya negatif fiyatı **kabul etmez**.
-- Demoda `fiyat: -5` denendiğinde: `CHECK constraint failed: fiyat > 0`.
-
----
-
-## 4. Teorik kavramlar (kısa)
-
-### DDL ve DML
-| | DDL (Data **Definition** Language) | DML (Data **Manipulation** Language) |
-|---|---|---|
-| Ne yapar | Tablonun **yapısını** tanımlar | Tablodaki **veriyi** işler |
-| Komutlar | `CREATE`, `ALTER`, `DROP` | `INSERT`, `SELECT`, `UPDATE`, `DELETE` |
-| Projede | `migrations/*.sql` | `urunRepository.js`, `seed.js` |
-
-### İndeks
-Kitabın arkasındaki dizin gibidir: aranan değerin hangi satırda olduğunu doğrudan bulur.
-**Artısı:** `WHERE`, `JOIN`, `ORDER BY` hızlanır. **Eksisi:** disk alanı harcar, her `INSERT/UPDATE/DELETE`'te indeks de güncellendiği için yazma yavaşlar.
-Bu yüzden sadece **sık sorgulanan ve çok farklı değer alan** sütunlara eklenir.
-
-### Referans bütünlüğü (Referential Integrity)
-Bir tablodaki yabancı anahtar değerinin, başvurduğu tabloda **gerçekten var olması** kuralı.
-"Var olmayan üreticinin ürünü" veya "silinmiş ürüne ait sipariş kalemi" gibi **yetim (orphan) kayıtları** engeller.
-Silme davranışları:
-- `CASCADE` → ana kayıt silinince bağlı kayıtlar da silinir (ürün → fiyat geçmişi).
-- `RESTRICT` → bağlı kayıt varsa ana kayıt **silinemez** (ürünü olan üretici).
-- `SET NULL` → bağlı kayıttaki FK `NULL` yapılır (projede kullanılmadı).
-
-> ⚠️ SQLite'ta FK kontrolü varsayılan olarak **kapalıdır**. `db.js` içindeki `PRAGMA foreign_keys = ON;` satırı bu yüzden zorunlu.
-
-### İşlem (Transaction) — ACID
-Birden fazla SQL komutunu **tek bir bütün** olarak çalıştırır: **ya hepsi ya hiçbiri**.
-- `BEGIN` → başlat, `COMMIT` → kalıcı yap, `ROLLBACK` → hepsini geri al.
-- **A**tomicity (bölünmezlik), **C**onsistency (tutarlılık), **I**solation (yalıtım), **D**urability (kalıcılık).
-- Projede: `siparisOlustur()` sipariş başlığı + stok düşme + sipariş kalemi yazar. Stok yetmezse **hiçbiri** kalmaz (demo 6. adım).
-
----
-
-## 5. Sözlü sınav soruları — hazır cevaplar
-
-### 1) Bir tabloya neden indeks ekledin / eklemedin?
-**Ekledim:** `urun.uretici_id` — "üreticinin ürünleri" en sık sorgu; ayrıca SQLite FK sütunlarına otomatik indeks koymaz, üretici silinirken RESTRICT kontrolü tüm tabloyu taramasın.
-`fiyat_gecmisi(urun_id, tarih)` — bileşik indeks; fiyat takip ekranındaki `WHERE urun_id = ? ORDER BY tarih` sorgusunu tek indeksle karşılar.
-**Eklemedim:** `urun.aktif`, `siparis.durum` — çok az farklı değer alır (düşük seçicilik), indeks fayda sağlamaz ama yazmayı yavaşlatır. `kullanici.eposta` — `UNIQUE` zaten otomatik indeks oluşturuyor.
-**Kanıt** (`EXPLAIN QUERY PLAN` ile kontrol edildi):
-```
-SELECT * FROM urun WHERE uretici_id=1   → SEARCH urun USING INDEX idx_urun_uretici
-SELECT * FROM urun WHERE aktif=1        → SCAN urun   (indeks yok, bilerek)
-```
-
-### 2) Yabancı anahtar kısıtı ne işe yarar?
-İki tablo arasındaki ilişkiyi **veritabanı seviyesinde** garanti eder. Var olmayan bir kayda başvurmayı (`ureticiId: 999` → `FOREIGN KEY constraint failed`) ve bağlı kaydı olan ana kaydın yanlışlıkla silinmesini (`RESTRICT`) engeller. Uygulama kodunda hata olsa bile veri tutarlı kalır.
-
-### 3) N-N ilişkiyi nasıl modelledin?
-İki tablo arasında N-N ilişki doğrudan kurulamaz; **ara tablo** (junction table) kullandım.
-`urun_kategori(urun_id, kategori_id)`: iki sütun da FK, ikisi birlikte **bileşik birincil anahtar** → aynı ürün aynı kategoriye iki kez eklenemez. Örn. "Süzme Bal" hem *Arı Ürünleri* hem *Kahvaltılık* kategorisinde.
-İkinci örnek `siparis_kalemi`: ara tablo ilişkiye ait ek bilgi de tutar (`miktar`, `birim_fiyat`). `birim_fiyat` ayrıca saklanır çünkü ürün fiyatı sonradan değişse de eski siparişin tutarı değişmemeli.
-
-### 4) Migration neden kullanılır?
-Veritabanı şemasındaki değişiklikleri **sürüm kontrollü, sıralı ve tekrarlanabilir** dosyalar halinde tutmak için.
-- Takımdaki herkes ve sunucu aynı şemaya `npm run migrate` ile ulaşır; elle SQL çalıştırmaya gerek kalmaz.
-- `schema_migrations` tablosu hangi dosyanın uygulandığını kaydeder; ikinci çalıştırmada uygulanmışlar **atlanır**.
-- Her migration bir transaction içinde: hata olursa yarım şema kalmaz.
-- Değişiklik gerekirse eski dosya **düzenlenmez**, yeni dosya eklenir (ör. `003_urune_aciklama_ekle.sql` içinde `ALTER TABLE urun ADD COLUMN aciklama TEXT;`).
-
-### 5) Bir CRUD işleminin SQL'ini açıkla (UPDATE örneği)
-```sql
-UPDATE urun
-SET fiyat = COALESCE(:fiyat, fiyat),          -- yeni fiyat verildiyse onu, verilmediyse eskisini koru
-    stok  = COALESCE(:stok, stok),
-    guncelleme_tarihi = datetime('now')       -- değişiklik zamanını kaydet
-WHERE id = :id                                -- SADECE bu ürünü güncelle (WHERE unutulursa TÜM tablo değişir!)
-```
-- `:fiyat`, `:id` **parametredir**; değer SQL metnine yapıştırılmaz → **SQL Injection** engellenir.
-- `run()` sonucu `changes` değeri kaç satırın değiştiğini verir (0 ise ürün yok).
-- Fiyat değiştiyse aynı transaction içinde `fiyat_gecmisi` tablosuna `INSERT` yapılır.
-- `CHECK (fiyat > 0)` kısıtı negatif fiyata güncellemeyi engeller.
-
----
-
-## 6. KVKK uyumu
-- **Gerçek kişisel veri yok.** Kullanıcı adları `alici01`, `uretici03` gibi üretilmiş kodlar.
-- E-postalar `@ornek.test`: `.test` uzantısı RFC 2606 ile test için ayrılmıştır, gerçek adres olamaz.
-- **Veri minimizasyonu:** TC kimlik no, telefon, açık adres gibi alanlar şemaya hiç eklenmedi.
-- Veriler sabit tohumlu rastgele üretilir; her çalıştırmada aynı sonuç çıkar.
-
-## 7. Kaçınılan hatalar
-| Hata | Bu projede ne yapıldı |
-|---|---|
-| İlişkisiz / denormalize tablolar | Üretici bilgisi ürün tablosunda tekrar edilmedi, `uretici_id` FK ile bağlandı. Kategoriler virgüllü metin değil, ara tabloda. |
-| Kısıt tanımlamamak | PK, FK, UNIQUE, NOT NULL, CHECK hepsi kullanıldı; demo 8 kısıtın çalıştığını test ediyor. |
-| Gerçek kişisel veri | Tamamen sentetik veri (bkz. Bölüm 6). |
+Demo verileri uydurmadır (KVKK): e-postalar `example.com` alan adında, gerçek kişisel veri yok. Ödeme test modunda,
+hal fiyatları örnek veridir (ekranda belirtilir). Projede yapay zekâdan nasıl yararlanıldığı:
+[docs/AI_KULLANIM_GUNLUGU.md](docs/AI_KULLANIM_GUNLUGU.md).
