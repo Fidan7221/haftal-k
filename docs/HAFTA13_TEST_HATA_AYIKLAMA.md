@@ -126,7 +126,7 @@ Hatalar en çok kuralın tam eşiğinde çıkar. Bu yüzden eşiğin iki yanı a
 | B-03 | Canlıda AI günlüğü site uyuyunca silinir | Eski kayıtlar görünmez | Render diski geçici; günlük dosyada tutuluyor |
 | B-04 | Fotoğraf/AI günlük sınırları bellekte | Sunucu yeniden başlayınca sıfırlanır | Basitlik; kötüye kullanım riski düşük |
 | B-05 | Masaüstü `.exe` eski sürüm | 9-12. hafta özellikleri yok | Derleme OneDrive kilidine takıldı; ders planında zorunlu değil |
-| B-06 | En yeni paket sürümleriyle testlerde ~538 uyarı (bilgisayardaki sürümlerle 4) | Testler geçiyor | GitHub en yeni sürümleri kuruyor (`requirements.txt` aralık veriyor); uyarılar henüz incelenmedi. Sürümleri sabitlemek (`==`) bir seçenek |
+| B-06 | En yeni paket sürümleriyle testlerde ~538 uyarı (bilgisayardaki sürümlerle 4) | Testler geçiyor | GitHub en yeni sürümleri kuruyor (`requirements.txt` aralık veriyor); Hafta 14'te incelendi: uyarılar WTForms 3.3'ten (3.4'te kaldırılacak `SelectField` biçimi). `WTForms<3.4` sabitlendi; uyarılar duruyor ama kırılma riski yok |
 
 ## 8. Bir hatayı adım adım ayıklama: H-10
 

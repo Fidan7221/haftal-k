@@ -7,7 +7,7 @@ takip edilebildiği bir web uygulaması. Bilgisayar Uygulamaları I — Proje Ta
 Bilgisayar Programcılığı.
 
 - **Canlı adres:** https://tarladan-sofraya.onrender.com (ilk açılış 30-50 sn sürebilir; ücretsiz sunucu uyur)
-- **Sürüm:** `v0.14.0` · [değişiklik günlüğü](CHANGELOG.md)
+- **Sürüm:** `v1.0.0` (final) · [değişiklik günlüğü](CHANGELOG.md)
 - **Teknoloji:** Python 3.12+ · Flask 3 · SQLAlchemy 2 · Alembic · Jinja2 + Bootstrap 5 · pytest ·
   SQLite (yerel) / PostgreSQL (canlı, Neon) · Render
 
@@ -109,6 +109,7 @@ Yapay zekâ anahtarı yoksa satış zamanı önerisi **kural tabanlı** (doğrus
 | `flask recompute-reputation` | Üretici itibar puanlarını yeniden hesaplar |
 | `python run.py` | Geliştirme sunucusu: http://127.0.0.1:5000 |
 | `python -m scripts.er_diyagrami --yaz` | ER diyagramını modellerden yeniden üretir |
+| `python scripts/canli_kontrol.py` | Canlı sitenin sayfalarını açar, sürümü yazar (giriş yapmaz, bir şey değiştirmez) |
 | `python build_exe.py` | Windows masaüstü sürümü (`dist/TarladanSofraya/`) |
 
 ## Testler
@@ -152,7 +153,7 @@ Katmanların görevleri ve bir isteğin yolculuğu: [docs/MIMARI.md](docs/MIMARI
 **Teknik:** [Mimari](docs/MIMARI.md) · [Veri modeli (ER)](docs/ER_DIYAGRAMI.md) · [Adresler ve API](docs/API.md) ·
 [Dağıtım](docs/CANLI_YAYIN.md) · [Güvenlik notu](docs/GUVENLIK_NOTU.md) · [Erişilebilirlik ve kullanılabilirlik](docs/HAFTA14_DOKUMANTASYON_DAGITIM.md#4-arayüz-ve-kullanılabilirlik-iyileştirmeleri)
 
-**Sunum ve süreç:** [Demo senaryosu](docs/DEMO_SENARYOSU.md) · [AI kullanım günlüğü](docs/AI_KULLANIM_GUNLUGU.md) ·
+**Sunum ve süreç:** [Final ve savunma](docs/HAFTA15_FINAL_SAVUNMA.md) · [Demo senaryosu](docs/DEMO_SENARYOSU.md) · [AI kullanım günlüğü](docs/AI_KULLANIM_GUNLUGU.md) ·
 [Değişiklik günlüğü](CHANGELOG.md) · [İlerleme raporu (Hafta 8)](docs/ILERLEME_RAPORU.md)
 
 ## Sorun giderme
@@ -183,6 +184,7 @@ Katmanların görevleri ve bir isteğin yolculuğu: [docs/MIMARI.md](docs/MIMARI
 | 12 | Satış raporu ve bildirimler `v0.12.x` | `report_service.py`, `notification_service.py`, `docs/HAFTA12_RAPOR_BILDIRIM.md` |
 | 13 | Test ve hata ayıklama `v0.13.x` | `tests/`, `.github/workflows/testler.yml`, `docs/HAFTA13_TEST_HATA_AYIKLAMA.md` |
 | 14 | Dokümantasyon, arayüz iyileştirme, dağıtım hazırlığı `v0.14.0` | Bu README, `docs/API.md`, `docs/HAFTA14_DOKUMANTASYON_DAGITIM.md` |
+| 15 | Final entegrasyon ve savunma hazırlığı **`v1.0.0`** | `tests/test_final_e2e.py`, `docs/HAFTA15_FINAL_SAVUNMA.md`, `docs/DEMO_SENARYOSU.md` |
 
 ## Not
 

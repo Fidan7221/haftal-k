@@ -41,7 +41,7 @@ adımları dağınıktı, bazı ortam değişkenleri ve komutlar hiç yazılmam�
 | Koddaki her ortam değişkeni README'de ve `.env.example`'da var mı | Yeni bir değişken eklenip belgelenmemiş |
 | Her `flask` komutu README'de var mı | Yeni komut belgelenmemiş |
 | Her adres (`route`) `docs/API.md`'de var mı | Yeni sayfa belgelenmemiş |
-| ER diyagramı modellerden üretilenle aynı mı | Tablo/sütun değişmiş; `python scripts/er_diyagrami.py --yaz` çalıştırılmalı |
+| ER diyagramı modellerden üretilenle aynı mı | Tablo/sütun değişmiş; `python -m scripts.er_diyagrami --yaz` çalıştırılmalı |
 | Belgelerdeki bağlantılar var olan dosyaları mı gösteriyor | Dosya taşınmış/silinmiş |
 | `.env.example`'da gerçek parola/anahtar yok mu | Biri gerçek değeri örnek dosyaya yazmış |
 

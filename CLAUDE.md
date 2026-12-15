@@ -4,15 +4,15 @@
 dersinin haftalık projesi. Kod, yorumlar, belgeler ve kullanıcı arayüzü **Türkçe**; yeni kod da
 Türkçe yorumlu ve öğrencinin sözlü sınavda anlatabileceği sadelikte olmalı.
 
-- Sürüm: `0.14.0` (`app/__init__.py` → `__version__`; CHANGELOG ile aynı tutulur)
+- Sürüm: `1.0.0` (final) (`app/__init__.py` → `__version__`; CHANGELOG ile aynı tutulur)
 - Teknoloji: Python 3 + Flask, SQLAlchemy, SQLite (yerel) / PostgreSQL (Neon; web servisi Render'da), Bootstrap 5, pytest
-- Haftalık ders planı README'deki "Haftalara göre durum" tablosunda. Sıradaki: **Hafta 15**
+- Haftalık ders planı README'deki "Haftalara göre durum" tablosunda. Hafta 15 (final, `v1.0.0`) bitti; ders planı 15 hafta. **Kod dondurma:** yeni özellik yok, yalnızca hata düzeltmesi (`1.0.x`)
 
 ## Komutlar
 
 ```
 python run.py                     # http://127.0.0.1:5000
-python -m pytest                  # 317 test, ~3 dk
+python -m pytest                  # 320 test, ~3 dk
 flask db upgrade                  # migration'lar migrations_flask/ içinde (migrations/ Hafta 4 Node.js'e ait)
 flask seed-db / seed-demo / create-admin
 flask remove-demo-listings        # demo ilanlarını Pazar'dan kaldırır (Render açılışında çalışır)
@@ -132,7 +132,7 @@ python build_exe.py               # masaüstü .exe (masaustu.py)
 ## Hafta 14 — Dokümantasyon, arayüz, dağıtım hazırlığı (v0.14.0)
 
 - README sıfırdan yazıldı; Hafta 4 Node.js bölümü `docs/HAFTA4_VERITABANI.md`'de. Teknik belgeler: `docs/MIMARI.md`,
-  `docs/API.md` (tüm adresler), `docs/ER_DIYAGRAMI.md` (blok `python scripts/er_diyagrami.py --yaz` ile üretilir,
+  `docs/API.md` (tüm adresler), `docs/ER_DIYAGRAMI.md` (blok `python -m scripts.er_diyagrami --yaz` ile üretilir,
   elle düzenleme), `docs/CANLI_YAYIN.md` (Render + Neon).
 - `tests/test_docs.py` belgeleri koda göre denetler: yeni ortam değişkeni → README + `.env.example`; yeni `flask`
   komutu → README; yeni adres → `docs/API.md`; model değişikliği → ER betiği. Bunları yapmazsan test kırılır.
@@ -140,10 +140,18 @@ python build_exe.py               # masaüstü .exe (masaustu.py)
   id, tek h1. Yeni sayfa eklersen `PAGES`'e ekle. Menü bağlantıları `base.html`'deki `nav_item` makrosuyla
   (`aria-current`); "İçeriğe geç" → `#icerik`. Uzun süren formlara `data-yukleniyor="…"` (düğmeyi kilitler, `static/js/app.js`).
 
+## Hafta 15 — Final (v1.0.0)
+
+- `tests/test_final_e2e.py`: tüm modüller tek senaryoda (yalnızca HTTP). Modüller arası bir bağlantı değişirse burada kırılır.
+- `scripts/canli_kontrol.py`: canlı sitenin herkese açık sayfaları + sürüm (yalnızca GET).
+- `docs/HAFTA15_FINAL_SAVUNMA.md` 4-9. bölümler ve `docs/DEMO_SENARYOSU.md` TASLAK olarak işaretli: ders planı
+  sunumu/anlatımı öğrencinin kendisinin hazırlamasını istiyor; öğrenci adına "hazırladı/prova etti" yazılmaz.
+- Canlıda demo üreticilerin ilanları her açılışta kaldırılır; demoda ilan canlı açılır, demo müşteri öğrencinin gerçek ilanlarından almaz.
+
 ## Bilinen açık noktalar
 
-- Yapay zekâya (Gemini veya Claude) **gerçek bir istek hiç atılmadı**: ne yerelde `.env` ne de (bilindiği kadarıyla) Render'da anahtar var.
-  Yalnızca sahte istemciyle test edildi. Ücretsiz yol: aistudio.google.com'dan `GEMINI_API_KEY` alınıp Render'a girilmesi.
+- CHANGELOG'a göre canlıda Gemini denendi (v0.10.x'te zaman aşımı canlıda görüldü). Render'da `GEMINI_API_KEY`'in şu an tanımlı
+  olup olmadığı repodan bilinemez; fiyat önerisi sayfası kaynağı ("Yapay zekâ" / "Kural tabanlı") gösterir.
 - Masaüstü .exe paketine `anthropic` eklenmedi; orada yapay zekâ kapalı, kural tabanlı çalışır.
   `masaustu.py` AI günlüğünü veri klasörüne yazar ve açılışta 60 günlük örnek fiyat yükler.
 - `docs/AI_KULLANIM_GUNLUGU.md` "Benim katkım" sütununa yalnızca öğrencinin GERÇEKTEN yaptığı işler yazılır;

@@ -67,7 +67,8 @@ def test_every_cli_command_is_documented(app):
 
 
 @pytest.mark.parametrize("path", ["README.md", "docs/MIMARI.md", "docs/ER_DIYAGRAMI.md", "docs/API.md",
-                                  "docs/CANLI_YAYIN.md", "docs/HAFTA14_DOKUMANTASYON_DAGITIM.md"])
+                                  "docs/CANLI_YAYIN.md", "docs/HAFTA14_DOKUMANTASYON_DAGITIM.md",
+                                  "docs/HAFTA15_FINAL_SAVUNMA.md", "docs/DEMO_SENARYOSU.md"])
 def test_relative_links_point_to_existing_files(path):
     """Belgedeki [metin](dosya) bağlantıları kırık olmasın (dosya taşınınca eskiyen bağlantı)."""
     base = os.path.dirname(os.path.join(ROOT, path))

@@ -6,6 +6,20 @@ Her sürüm bir Git etiketiyle (`git tag -a vX.Y.Z`) işaretlenir.
 
 ## [Yayımlanmadı]
 
+## [1.0.0] - 2026-12-16 — Hafta 15: Final Entegrasyon ve Savunma Hazırlığı
+İlk kararlı (final) sürüm. Bu hafta yeni özellik eklenmedi (kod dondurma); yalnızca doğrulama ve belge.
+### Eklendi
+- `tests/test_final_e2e.py`: tüm modüller (kategori, ürün+fotoğraf, ilan, hal fiyatı, fiyat önerisi, sepet,
+  sipariş, ödeme, bildirim, değerlendirme, itibar, rapor+CSV, moderasyon, yönetici paneli) tek senaryoda
+- `scripts/canli_kontrol.py`: savunmadan önce canlı sitenin sayfalarını ve sürümünü kontrol eder
+- `docs/HAFTA15_FINAL_SAVUNMA.md`: modüllerin bağlantısı, mimari kararların artı/eksileri, yapay zekâ kullanımı,
+  ölçeklendirme, sunum taslağı, olası jüri soruları, bilinen sınırlamalar, savunma kontrol listesi
+
+### Değişti
+- `docs/DEMO_SENARYOSU.md`: vize demosu yerine final demo (~10 dk, tüm modüller); canlıda demo ilanının
+  her açılışta kaldırıldığı hesaba katıldı
+- Testler: toplam 320
+
 ## [0.14.0] - 2026-12-15 — Hafta 14: Dokümantasyon, Arayüz İyileştirme ve Dağıtım Hazırlığı
 ### Eklendi
 - README sıfırdan: role göre özellikler, Windows/macOS/Linux kurulumu, 16 ortam değişkeni, tüm komutlar, sorun giderme
