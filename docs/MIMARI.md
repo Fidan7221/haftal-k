@@ -127,3 +127,29 @@ Her katmanın tek bir görevi olsun diye. Arayüz, iş kuralları ve veri erişi
 diğerini bozmuyor. Örneğin veritabanını SQLite'tan PostgreSQL'e, sonra Render'dan Neon'a taşıdım; rotalarda hiçbir şey
 değişmedi. İş kuralları servislerde olduğu için testleri HTTP olmadan yazabildim. Güvenlik kontrolü yalnızca arayüze
 bırakılmıyor.
+
+## 8. Hafta 3 sözlü sınavının diğer soruları
+
+**2) İlişki türlerini örnekle açıkla.** (Tümü [`ER_DIYAGRAMI.md`](ER_DIYAGRAMI.md)'de)
+
+| Tür | Örnek | Nasıl kuruldu |
+|---|---|---|
+| 1-1 | Kullanıcı ↔ üretici profili; kullanıcı ↔ sepet; sipariş ↔ ödeme; sipariş kalemi ↔ değerlendirme | Yabancı anahtar + `UNIQUE` (`producer_profiles.user_id` tekil) |
+| 1-N | Üretici → ürünler; ürün → ilanlar; sipariş → kalemler; kategori → alt kategoriler (kendine bağlı) | Çok tarafta yabancı anahtar (`products.producer_id`) |
+| N-N | Sipariş ↔ ilan (bir siparişte çok ilan, bir ilan çok siparişte); sepet ↔ ilan | Ara tablo: `order_items` (miktar ve o anki fiyatı da tutar), `cart_items` (`cart_id + listing_id` tekil) |
+
+**3) Hangi varlıklar birincil anahtar taşıyor, neden?** Her tablo: `id` (otomatik artan tam sayı, `BaseModel`'de).
+Anlamı olmayan, değişmeyen bir anahtar; e-posta veya ürün adı değişebilir, bu yüzden anahtar yapılmadı. Bunlar ayrıca
+`UNIQUE` kısıtıyla tekil tutulur (`users.email`, `categories.slug`). Ara tablolarda da `id` var; tekrarı
+`UNIQUE (cart_id, listing_id)` önler.
+
+**4) Klasör yapısını hangi mantıkla kurdun?** Katmana göre: `routes/`, `services/`, `repositories/`, `models/`,
+`templates/`; dış servisler `integrations/`, yapay zekâ `ai/`. Bir dosyanın nerede olduğu, ne iş yaptığından
+bellidir (4. bölüm). Testler `tests/`, belgeler `docs/`, migration'lar `migrations_flask/`.
+
+**5) `.gitignore` neden gereklidir, neler eklenmemeli?** Git'e girmemesi gereken dosyaları dışarıda tutar:
+gizli bilgiler (`.env`: parola, API anahtarı), yerel veri tabanı (`instance/`, `*.db`; içinde kullanıcı verisi olabilir),
+yeniden üretilebilen dosyalar (`venv/`, `__pycache__/`, `.coverage`), kullanıcı yüklemeleri. Bir kez git'e giren
+dosya `.gitignore`'a sonradan eklense de geçmişte kalır; bu yüzden gizli bilgi baştan dışarıda tutulmalı
+(Hafta 14'te git geçmişi tarandı, sızıntı yok).
+

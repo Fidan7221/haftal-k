@@ -5,6 +5,9 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenine, sü
 Her sürüm bir Git etiketiyle (`git tag -a vX.Y.Z`) işaretlenir.
 
 ## [Yayımlanmadı]
+### Belgeler
+- Ders planıyla son karşılaştırmada bulunan eksikler: `GUVENLIK_NOTU.md`'ye OWASP Top 10 karşılaştırması (Hafta 5),
+  `MIMARI.md`'ye Hafta 3 sözlü sorularının 2-5'i (ilişki türleri, birincil anahtar, klasör yapısı, `.gitignore`)
 
 ## [1.0.0] - 2026-12-16 — Hafta 15: Final Entegrasyon ve Savunma Hazırlığı
 İlk kararlı (final) sürüm. Bu hafta yeni özellik eklenmedi (kod dondurma); yalnızca doğrulama ve belge.

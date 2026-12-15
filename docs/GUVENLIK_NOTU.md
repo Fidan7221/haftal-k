@@ -50,6 +50,26 @@ mobil uygulama ve API'lerde kullanılır. Bu proje web arayüzü olduğu için o
   göre de sınır konmalıdır. Ayrıca saldırgan bilerek 5 yanlış parola girerek başka birinin hesabını 5 dakika
   kilitleyebilir; kilit süresinin kısa tutulmasının nedeni budur.
 
+## 4.2 OWASP Top 10 ile karşılaştırma
+
+OWASP Top 10, web uygulamalarında en sık görülen güvenlik açıklarının listesidir (owasp.org). Bu projede:
+
+| OWASP (2021) | Risk | Bu projede |
+|---|---|---|
+| A01 Erişim kontrolü hatası | Başkasının kaydını görmek/değiştirmek | `@role_required` sunucuda; başkasının siparişi/ürünü → 404; `tests/test_shop.py` |
+| A02 Kriptografik hatalar | Parola veya kart bilgisinin okunması | Parola tuzlu hash; kart bilgisi hiç saklanmaz; canlıda HTTPS ve `Secure` çerez |
+| A03 Enjeksiyon (SQL, XSS) | Kullanıcı girdisinin komut gibi çalışması | SQL'ler ORM ile parametreli; şablonlar HTML'i otomatik kaçırır (Jinja); CSV'de formül enjeksiyonu engelli (Hafta 12) |
+| A04 Güvensiz tasarım | İş kuralının atlanabilmesi | Kurallar serviste; form atlansa da servis tekrar denetler (Hafta 13) |
+| A05 Yanlış yapılandırma | Hata ayıklama modu, varsayılan anahtar | Canlıda `DEBUG` kapalı; `SECRET_KEY` yoksa uygulama açılmaz |
+| A06 Eskimiş bileşenler | Açığı bilinen paket | `requirements.txt` sürüm aralıkları (Hafta 14'te `WTForms<3.4`) |
+| A07 Kimlik doğrulama hataları | Parola deneme saldırısı | 5 hatalı girişte 5 dk kilit; genel hata mesajı; oturum süresi sınırlı |
+| A08 Yazılım/veri bütünlüğü | Değiştirilmiş istek | Ödeme isteği HMAC imzalı (Hafta 9); oturum çerezi `SECRET_KEY` ile imzalı |
+| A09 Günlükleme eksikliği | Saldırının fark edilmemesi | **Kısmen:** yapay zekâ istekleri günlüğe yazılır; hatalı girişler sayılır ama günlüğe yazılmaz |
+| A10 SSRF | Sunucunun kullanıcı adına istek atması | Kullanıcı adres girmez; dış istekler yalnızca sabit servis adreslerine |
+
+**Yapılmayanlar (bilinen sınır):** Güvenlik başlıkları (`Content-Security-Policy`, `X-Frame-Options`) eklenmedi;
+yalnızca ürün resminde `X-Content-Type-Options` var. Hatalı giriş denemeleri günlüğe yazılmıyor.
+
 ## 5. Testler
 `tests/test_auth.py`: kayıt, zayıf parola, aynı e-posta, yönetici olarak kayıt engeli, yanlış parola, çıkışın POST olması,
 open redirect, giriş yapmamış kullanıcı ve yanlış rol erişimi.
