@@ -115,7 +115,7 @@
           {% endif %}
           {% for new_status, label in actions %}
             <form method="post" action="{{ url_for('order.change_status', order_id=order.id) }}" class="d-grid"
-                  {% if new_status == 'cancelled' %}onsubmit="return confirm('Sipariş iptal edilsin mi? Stok geri eklenir.');"{% endif %}>
+                  {% if new_status == 'cancelled' %}data-onay="Sipariş iptal edilsin mi? Stok geri eklenir."{% endif %}>
               {{ status_form.csrf_token }}
               <input type="hidden" name="new_status" value="{{ new_status }}">
               <button class="btn {{ 'btn-outline-danger' if new_status == 'cancelled' else 'btn-farm' }}">{{ label }}</button>

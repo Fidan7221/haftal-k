@@ -4,7 +4,7 @@
 dersinin haftalık projesi. Kod, yorumlar, belgeler ve kullanıcı arayüzü **Türkçe**; yeni kod da
 Türkçe yorumlu ve öğrencinin sözlü sınavda anlatabileceği sadelikte olmalı.
 
-- Sürüm: `1.0.0` (final) (`app/__init__.py` → `__version__`; CHANGELOG ile aynı tutulur)
+- Sürüm: `1.0.1` (final + güvenlik başlıkları) (`app/__init__.py` → `__version__`; CHANGELOG ile aynı tutulur)
 - Teknoloji: Python 3 + Flask, SQLAlchemy, SQLite (yerel) / PostgreSQL (Neon; web servisi Render'da), Bootstrap 5, pytest
 - Haftalık ders planı README'deki "Haftalara göre durum" tablosunda. Hafta 15 (final, `v1.0.0`) bitti; ders planı 15 hafta. **Kod dondurma:** yeni özellik yok, yalnızca hata düzeltmesi (`1.0.x`)
 
@@ -12,7 +12,7 @@ Türkçe yorumlu ve öğrencinin sözlü sınavda anlatabileceği sadelikte olma
 
 ```
 python run.py                     # http://127.0.0.1:5000
-python -m pytest                  # 320 test, ~3 dk
+python -m pytest                  # 324 test, ~3 dk
 flask db upgrade                  # migration'lar migrations_flask/ içinde (migrations/ Hafta 4 Node.js'e ait)
 flask seed-db / seed-demo / create-admin
 flask remove-demo-listings        # demo ilanlarını Pazar'dan kaldırır (Render açılışında çalışır)
@@ -147,6 +147,13 @@ python build_exe.py               # masaüstü .exe (masaustu.py)
 - `docs/HAFTA15_FINAL_SAVUNMA.md` 4-9. bölümler ve `docs/DEMO_SENARYOSU.md` TASLAK olarak işaretli: ders planı
   sunumu/anlatımı öğrencinin kendisinin hazırlamasını istiyor; öğrenci adına "hazırladı/prova etti" yazılmaz.
 - Canlıda demo üreticilerin ilanları her açılışta kaldırılır; demoda ilan canlı açılır, demo müşteri öğrencinin gerçek ilanlarından almaz.
+
+## v1.0.1 — Güvenlik başlıkları
+
+- `app/__init__.py` → `CONTENT_SECURITY_POLICY`, `register_security_headers`. Dış kaynak yalnızca `cdn.jsdelivr.net` (Bootstrap).
+  Yeni bir CDN/dış kaynak eklenirse CSP'ye de eklenmeli, yoksa tarayıcı engeller.
+- Şablonlarda **satır içi JavaScript yok** (`onclick`, `onsubmit`, `<script>…</script>`, `javascript:`): onay için
+  `data-onay="…"`, yükleniyor için `data-yukleniyor="…"` (`static/js/app.js`). `tests/test_security_headers.py` denetler.
 
 ## Bilinen açık noktalar
 

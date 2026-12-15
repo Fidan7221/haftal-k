@@ -81,7 +81,7 @@
                        class="btn btn-sm btn-outline-success" title="Bu ürüne ilan aç"><i class="bi bi-megaphone"></i></a>
                   {% endif %}
                   <form method="post" action="{{ url_for('producer.delete_product', product_id=product.id) }}"
-                        onsubmit="return confirm('Bu ürün silinsin mi? Bu işlem geri alınamaz.');">
+                        data-onay="Bu ürün silinsin mi? Bu işlem geri alınamaz.">
                     {{ delete_form.hidden_tag() }}
                     <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Sil">
                       <i class="bi bi-trash"></i>

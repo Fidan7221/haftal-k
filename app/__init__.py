@@ -19,7 +19,7 @@ from app.extensions import csrf, db, login_manager, migrate
 # Hafta 8: Ara sürüm numarası (Semantic Versioning: MAJOR.MINOR.PATCH).
 # 0.x.y = henüz kararlı 1.0 değil; MINOR her yeni modülde, PATCH her hata düzeltmesinde artar.
 # Git etiketiyle (git tag v0.8.0) aynı tutulur; sayfanın alt bilgisinde görünür.
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 
 @event.listens_for(Engine, "connect")  # her bağlantıda çalış
@@ -71,8 +71,37 @@ def create_app(config_name=None):
     register_error_handlers(app)
     register_template_filters(app)
     register_cli_commands(app)
+    register_security_headers(app)
 
     return app
+
+
+# v1.0.1: Tarayıcıya güvenlik kuralları (OWASP A05 — yanlış yapılandırma). Ayrıntı: docs/GUVENLIK_NOTU.md
+# CSP: sayfa yalnızca kendi sitemizden ve Bootstrap'in geldiği CDN'den kod/stil yükleyebilir. Bir saldırgan
+# sayfaya <script> sokmayı başarsa bile tarayıcı onu çalıştırmaz. style-src'deki 'unsafe-inline' yalnızca
+# şablonlardaki style="..." öznitelikleri için; JavaScript'te satır içi kod (onclick, <script>...</script>) YASAK.
+CDN = "https://cdn.jsdelivr.net"
+CONTENT_SECURITY_POLICY = "; ".join([
+    "default-src 'self'",
+    f"script-src 'self' {CDN}",
+    f"style-src 'self' {CDN} 'unsafe-inline'",
+    f"font-src 'self' {CDN}",
+    "img-src 'self' data: blob:",  # data: Bootstrap'in CSS simgeleri; blob: ürün formundaki fotoğraf önizlemesi
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",          # formlar yalnızca bizim siteye gönderilebilir
+    "frame-ancestors 'none'",      # site başka bir sayfanın içine (iframe) gömülemez
+])
+
+
+def register_security_headers(app):
+    @app.after_request
+    def add_security_headers(response):
+        response.headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+        response.headers.setdefault("X-Frame-Options", "DENY")              # eski tarayıcılar için (tıklama tuzağı)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")    # dosya türünü tahmin etme
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")  # başka siteye tam adres gitmesin
+        return response
 
 
 def register_template_filters(app):

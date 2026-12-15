@@ -5,6 +5,15 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/) düzenine, sü
 Her sürüm bir Git etiketiyle (`git tag -a vX.Y.Z`) işaretlenir.
 
 ## [Yayımlanmadı]
+
+## [1.0.1] - 2026-12-16
+### Güvenlik
+- Her yanıta tarayıcı güvenlik başlıkları: `Content-Security-Policy`, `X-Frame-Options: DENY`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy` (OWASP A05; ayrıntı `docs/GUVENLIK_NOTU.md` 4.2)
+- CSP satır içi JavaScript'i yasakladığı için silme/iptal onayları `onsubmit` yerine `data-onay` + `static/js/app.js`;
+  413 sayfasındaki `javascript:history.back()` normal bağlantı oldu
+- `tests/test_security_headers.py`: başlıklar ve şablonlarda satır içi JavaScript olmaması; testler: toplam 324
+
 ### Belgeler
 - Ders planıyla son karşılaştırmada bulunan eksikler: `GUVENLIK_NOTU.md`'ye OWASP Top 10 karşılaştırması (Hafta 5),
   `MIMARI.md`'ye Hafta 3 sözlü sorularının 2-5'i (ilişki türleri, birincil anahtar, klasör yapısı, `.gitignore`)

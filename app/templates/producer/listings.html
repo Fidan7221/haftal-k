@@ -46,7 +46,7 @@
                     </form>
                   {% endif %}
                   <form method="post" action="{{ url_for('listing.listing_action', listing_id=listing.id, action='sil') }}" class="d-inline"
-                        onsubmit="return confirm('Bu ilan silinsin mi?');">
+                        data-onay="Bu ilan silinsin mi?">
                     {{ action_form.hidden_tag() }}
                     <button class="btn btn-sm btn-outline-danger" aria-label="Sil"><i class="bi bi-trash"></i></button>
                   </form>
